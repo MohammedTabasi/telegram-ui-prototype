@@ -91,7 +91,7 @@ export function MainScreen() {
     Chats: () => <ChatListScreen onOpenContacts={() => open('Contacts')} />,
     Contacts: () => <ContactsScreen />,
     Settings: () => <SettingsScreen onOpenProfile={() => open('Profile')} />,
-    Profile: () => <MyProfileScreen onOpenSettings={() => open('Settings')} />,
+    Profile: () => <MyProfileScreen active={tab === 'Profile'} onOpenSettings={() => open('Settings')} />,
   };
 
   return (

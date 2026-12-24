@@ -16,6 +16,19 @@ export const currentUser = {
   photo: people.me,
 };
 
+/** Posts on the own profile. */
+export const posts = [
+  { id: 'post-1', photo: images.sunset, duration: '0:15', views: 48 },
+  { id: 'post-2', photo: images.mountains, duration: '0:47', views: 63 },
+  { id: 'post-3', photo: images.city, duration: '0:22', views: 57 },
+  { id: 'post-4', photo: images.coffee, duration: '0:09', views: 34 },
+  { id: 'post-5', photo: images.forest, duration: '1:04', views: 71 },
+  { id: 'post-6', photo: images.beach, duration: '0:31', views: 66 },
+  { id: 'post-7', photo: images.desert, duration: '0:18', views: 29 },
+  { id: 'post-8', photo: images.campus, duration: '0:26', views: 85 },
+  { id: 'post-9', photo: images.aurora, duration: '0:40', views: 92 },
+];
+
 /** Time helpers, so the chats always look recent whenever the app is opened. */
 const MINUTE = 60_000;
 const now = Date.now();

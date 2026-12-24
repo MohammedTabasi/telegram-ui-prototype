@@ -21,17 +21,15 @@ type Props = {
   verified?: boolean;
   /** Round-cornered buttons under the name. */
   actions?: ProfileAction[];
-  /** Tab pages have no back button. */
-  back?: boolean;
 };
 
-/** Centered header shared by contact, group, channel and account pages. */
-export function ProfileHeader({ id, name, subtitle, photo, verified, actions = [], back = true }: Props) {
+/** Centered header shared by contact, group and channel pages. */
+export function ProfileHeader({ id, name, subtitle, photo, verified, actions = [] }: Props) {
   const theme = useTheme();
   return (
     <View>
-      <AppHeader title="" background={theme.backdrop} left={back ? undefined : <View />} />
-      <View style={[styles.card, { marginTop: back ? -26 : -34 }]}>
+      <AppHeader title="" background={theme.backdrop} />
+      <View style={styles.card}>
         <Avatar id={id} name={name} photo={photo} size={100} />
         <View style={styles.nameLine}>
           <Text numberOfLines={2} style={[styles.name, { color: theme.text }]}>{name}</Text>
@@ -57,7 +55,7 @@ export function ProfileHeader({ id, name, subtitle, photo, verified, actions = [
 }
 
 const styles = StyleSheet.create({
-  card: { alignItems: 'center', paddingHorizontal: 12, paddingBottom: 14 },
+  card: { marginTop: -26, alignItems: 'center', paddingHorizontal: 12, paddingBottom: 14 },
   nameLine: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 12 },
   name: { fontSize: 23, fontWeight: '700', textAlign: 'center', flexShrink: 1 },
   subtitle: { fontSize: 14.5, marginTop: 3 },
