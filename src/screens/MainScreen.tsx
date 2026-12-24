@@ -90,7 +90,7 @@ export function MainScreen() {
   const pages: Record<Tab, () => React.ReactNode> = {
     Chats: () => <ChatListScreen onOpenContacts={() => open('Contacts')} />,
     Contacts: () => <ContactsScreen />,
-    Settings: () => <SettingsScreen />,
+    Settings: () => <SettingsScreen onOpenProfile={() => open('Profile')} />,
     Profile: () => <MyProfileScreen onOpenSettings={() => open('Settings')} />,
   };
 
