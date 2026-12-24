@@ -16,19 +16,23 @@ export function GroupChatScreen({ navigation, route }: ScreenProps<'GroupChat'>)
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.background }}>
-      <Conversation chatId={chatId} isGroup highlightId={messageId} />
-      <AppHeader
-        floating title={chat.name} subtitle={plural(chat.memberIds.length + 1, 'member')}
-        avatar={<Avatar id={chat.id} name={chat.name} photo={chat.photo} size={36} />}
-        onPressTitle={openInfo} titleLabel={`${chat.name}, open group information`}
-        right={
-          <HeaderMenu
-            glass
-            items={[
-              { icon: 'information-outline', label: 'Group info', onPress: openInfo },
-              { icon: 'image-multiple-outline', label: 'Shared media', onPress: () => navigation.navigate('SharedMedia', { chatId }) },
-              { icon: chat.muted ? 'volume-high' : 'volume-off', label: chat.muted ? 'Unmute' : 'Mute', onPress: () => dispatch({ type: 'toggleMute', chatId }) },
-            ]}
+      <Conversation
+        chatId={chatId} isGroup highlightId={messageId}
+        header={
+          <AppHeader
+            floating title={chat.name} subtitle={plural(chat.memberIds.length + 1, 'member')}
+            avatar={<Avatar id={chat.id} name={chat.name} photo={chat.photo} size={36} />}
+            onPressTitle={openInfo} titleLabel={`${chat.name}, open group information`}
+            right={
+              <HeaderMenu
+                glass
+                items={[
+                  { icon: 'information-outline', label: 'Group info', onPress: openInfo },
+                  { icon: 'image-multiple-outline', label: 'Shared media', onPress: () => navigation.navigate('SharedMedia', { chatId }) },
+                  { icon: chat.muted ? 'volume-high' : 'volume-off', label: chat.muted ? 'Unmute' : 'Mute', onPress: () => dispatch({ type: 'toggleMute', chatId }) },
+                ]}
+              />
+            }
           />
         }
       />

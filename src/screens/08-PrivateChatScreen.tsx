@@ -15,19 +15,23 @@ export function PrivateChatScreen({ navigation, route }: ScreenProps<'PrivateCha
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.background }}>
-      <Conversation chatId={chatId} highlightId={messageId} />
-      <AppHeader
-        floating title={contact.name} subtitle={contact.status} highlightSubtitle={contact.status === 'online'}
-        avatar={<Avatar id={contact.id} name={contact.name} photo={contact.photo} size={36} />}
-        onPressTitle={openProfile} titleLabel={`${contact.name}, open profile`}
-        right={
-          <HeaderMenu
-            glass
-            items={[
-              { icon: 'account-outline', label: 'View profile', onPress: openProfile },
-              { icon: 'image-multiple-outline', label: 'Shared media', onPress: () => navigation.navigate('SharedMedia', { chatId }) },
-              { icon: muted ? 'volume-high' : 'volume-off', label: muted ? 'Unmute' : 'Mute', onPress: () => dispatch({ type: 'toggleMute', chatId }) },
-            ]}
+      <Conversation
+        chatId={chatId} highlightId={messageId}
+        header={
+          <AppHeader
+            floating title={contact.name} subtitle={contact.status} highlightSubtitle={contact.status === 'online'}
+            avatar={<Avatar id={contact.id} name={contact.name} photo={contact.photo} size={36} />}
+            onPressTitle={openProfile} titleLabel={`${contact.name}, open profile`}
+            right={
+              <HeaderMenu
+                glass
+                items={[
+                  { icon: 'account-outline', label: 'View profile', onPress: openProfile },
+                  { icon: 'image-multiple-outline', label: 'Shared media', onPress: () => navigation.navigate('SharedMedia', { chatId }) },
+                  { icon: muted ? 'volume-high' : 'volume-off', label: muted ? 'Unmute' : 'Mute', onPress: () => dispatch({ type: 'toggleMute', chatId }) },
+                ]}
+              />
+            }
           />
         }
       />

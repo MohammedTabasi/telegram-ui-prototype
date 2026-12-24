@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { currentUser, ME } from '../data/sampleData';
 import { useApp } from '../state/AppContext';
 import { Avatar } from './Avatar';
+import { Glass } from './Glass';
 import { Icon, IconName } from './Icon';
 
 export const tabs = ['Chats', 'Contacts', 'Settings', 'Profile'] as const;
@@ -15,18 +16,25 @@ const icons: Record<Exclude<Tab, 'Profile'>, IconName> = { Chats: 'forum', Conta
 /** Space a scrolling page must leave free at the bottom. */
 export const TAB_BAR_SPACE = 84;
 
-/** The floating bottom bar. The list stays visible, faded, behind it. */
-export function FloatingTabBar({ active, onChange, background }: { active: Tab; onChange: (tab: Tab) => void; background: string }) {
+/** Dims the end of a page. Rows stay visible, at about a third, down to the edge of the screen. */
+export function BottomFade({ color }: { color: string }) {
+  const insets = useSafeAreaInsets();
+  return (
+    <LinearGradient
+      pointerEvents="none" colors={[`${color}00`, `${color}A6`]} locations={[0, 0.6]}
+      style={[styles.fade, { height: insets.bottom + 84 }]}
+    />
+  );
+}
+
+/** The floating glass menu. */
+export function FloatingTabBar({ active, onChange }: { active: Tab; onChange: (tab: Tab) => void }) {
   const { theme, chats } = useApp();
   const insets = useSafeAreaInsets();
   const unread = chats.filter((c) => c.unread > 0).length;
   return (
     <View pointerEvents="box-none" style={[styles.wrap, { paddingBottom: insets.bottom + 12 }]}>
-      <LinearGradient
-        pointerEvents="none" style={StyleSheet.absoluteFill} locations={[0, 0.65]}
-        colors={[`${background}00`, `${background}E0`]}
-      />
-      <View accessibilityRole="tablist" style={[styles.bar, { backgroundColor: theme.glass, borderColor: theme.glassBorder }]}>
+      <Glass style={styles.bar}>
         {tabs.map((tab) => {
           const selected = tab === active;
           const color = selected ? theme.accent : theme.text;
@@ -49,14 +57,15 @@ export function FloatingTabBar({ active, onChange, background }: { active: Tab; 
             </Pressable>
           );
         })}
-      </View>
+      </Glass>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  wrap: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingTop: 26, alignItems: 'center' },
-  bar: { flexDirection: 'row', width: 344, maxWidth: '94%', height: 60, borderRadius: 30, borderWidth: 1, padding: 3, boxShadow: '0 2px 14px rgba(0,0,0,0.14)' },
+  wrap: { position: 'absolute', left: 0, right: 0, bottom: 0, alignItems: 'center' },
+  fade: { position: 'absolute', left: 0, right: 0, bottom: 0 },
+  bar: { flexDirection: 'row', width: 344, maxWidth: '94%', height: 60, borderRadius: 30, padding: 3, boxShadow: '0 2px 14px rgba(0,0,0,0.14)' },
   tab: { flex: 1, borderRadius: 27, alignItems: 'center', justifyContent: 'center', gap: 2 },
   label: { fontSize: 12.5, fontWeight: '600' },
   badge: { position: 'absolute', left: 14, top: -6, minWidth: 20, height: 18, borderRadius: 9, borderWidth: 1.5, paddingHorizontal: 4, alignItems: 'center', justifyContent: 'center' },

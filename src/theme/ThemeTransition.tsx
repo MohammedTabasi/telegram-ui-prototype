@@ -9,6 +9,7 @@
 import React, { createContext, useCallback, useContext, useRef, useState } from 'react';
 import { Animated, Easing, Image, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { captureRef } from 'react-native-view-shot';
+import { PlainGlassContext } from '../components/Glass';
 import { useApp } from '../state/AppContext';
 import type { Mode } from './theme';
 
@@ -30,6 +31,7 @@ export function ThemeTransition({ children }: { children: React.ReactNode }) {
   const busy = useRef(false);
   const scale = useRef(new Animated.Value(1)).current;
   const [overlay, setOverlay] = useState<Overlay | null>(null);
+  const [plainGlass, setPlainGlass] = useState(false);
 
   const switchTheme = useCallback<SwitchTheme>(async (mode, from) => {
     if (busy.current || mode === currentMode) return;
@@ -45,6 +47,9 @@ export function ThemeTransition({ children }: { children: React.ReactNode }) {
     const change = () => { changed = true; dispatch({ type: 'setMode', mode }); };
 
     try {
+      // The blur cannot be photographed, so the glass is a plain color for the picture.
+      setPlainGlass(true);
+      await wait(50);
       const before = await capture();
       if (mode === 'dark') {
         scale.setValue(0.001);
@@ -54,11 +59,13 @@ export function ThemeTransition({ children }: { children: React.ReactNode }) {
         await wait(80); // the app behind it has become dark
         const after = await capture();
         setOverlay({ origin, radius, base: before, disc: after });
+        setPlainGlass(false);
         await wait(80);
         await animate(1);
       } else {
         scale.setValue(1);
         setOverlay({ origin, radius, disc: before });
+        setPlainGlass(false);
         await wait(80);
         change();
         await wait(80);
@@ -69,13 +76,16 @@ export function ThemeTransition({ children }: { children: React.ReactNode }) {
       if (!changed) change();
     }
     setOverlay(null);
+    setPlainGlass(false);
     busy.current = false;
   }, [currentMode, dispatch, height, scale, width]);
 
   const screen = { width, height };
   return (
     <Context.Provider value={switchTheme}>
-      <View ref={content} collapsable={false} style={styles.fill}>{children}</View>
+      <View ref={content} collapsable={false} style={styles.fill}>
+        <PlainGlassContext.Provider value={plainGlass}>{children}</PlainGlassContext.Provider>
+      </View>
       {overlay && (
         <View style={StyleSheet.absoluteFill} testID="theme-overlay">
           {overlay.base && <Image source={{ uri: overlay.base }} fadeDuration={0} style={screen} />}

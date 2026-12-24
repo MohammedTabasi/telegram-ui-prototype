@@ -1,12 +1,15 @@
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { Animated, FlatList, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { HeaderButton, HeaderMenu } from '../components/AppHeader';
 import { ChatRow } from '../components/ChatRow';
 import { TAB_BAR_SPACE } from '../components/FloatingTabBar';
+import { Glass, GlassScene } from '../components/Glass';
 import { Icon } from '../components/Icon';
+import { useNotice } from '../components/Notice';
 import { Fab } from '../components/rows';
 import { StoriesRow, StoryRing } from '../components/Stories';
 import { folders, stories } from '../data/folders';
@@ -31,6 +34,7 @@ export function ChatListScreen({ onOpenContacts }: { onOpenContacts: () => void 
   const { theme, chats, messages } = useApp();
   const navigation = useNavigation();
   const switchTheme = useSwitchTheme();
+  const notice = useNotice();
   const insets = useSafeAreaInsets();
   const window = useWindowDimensions();
   const [folder, setFolder] = useState(0);
@@ -74,9 +78,7 @@ export function ChatListScreen({ onOpenContacts }: { onOpenContacts: () => void 
 
   const openSearch = () => navigation.navigate('GlobalSearch');
 
-  return (
-    <View style={{ flex: 1, backgroundColor: theme.background }}>
-      <StatusBar style={theme.dark ? 'light' : 'dark'} />
+  const content = (
       <Animated.FlatList
         ref={list} data={rows} keyExtractor={(row) => row.chat.id} renderItem={({ item }) => <ChatRow chat={item.chat} message={item.message} />}
         // Long enough to fold the header even when a folder holds one chat.
@@ -89,9 +91,20 @@ export function ChatListScreen({ onOpenContacts }: { onOpenContacts: () => void 
           listener: (e: { nativeEvent: { contentOffset: { y: number } } }) => setFolded(e.nativeEvent.contentOffset.y > limit - 16),
         })}
       />
+  );
 
+  return (
+    <View style={{ flex: 1, backgroundColor: theme.background }}>
+      <StatusBar style={theme.dark ? 'light' : 'dark'} />
+      <GlassScene content={content}>
       {/* Moving part of the header: stories, search, folders. */}
-      <Animated.View pointerEvents="box-none" style={[styles.header, { height: headerHeight, backgroundColor: theme.background, transform: [{ translateY: lift }] }]}>
+      <Animated.View pointerEvents="box-none" style={[styles.header, { height: headerHeight, transform: [{ translateY: lift }] }]}>
+        {/* Solid behind the title, then the rows fade in down to the lower edge of the folders. */}
+        <View pointerEvents="none" style={[styles.back, { height: top + limit, backgroundColor: theme.background }]} />
+        <LinearGradient
+          pointerEvents="none" colors={[theme.background, `${theme.background}00`]}
+          style={[styles.back, { top: top + limit, height: FOLDERS - 8 }]}
+        />
         <Animated.View style={{ height: STORIES, marginTop: top, opacity: storiesOpen }}><StoriesRow /></Animated.View>
         <Animated.View style={{ height: SEARCH, opacity: searchVisible }}>
           <Pressable onPress={openSearch} accessibilityRole="search" accessibilityLabel="Search Chats" style={[styles.search, { backgroundColor: theme.field }]}>
@@ -100,7 +113,7 @@ export function ChatListScreen({ onOpenContacts }: { onOpenContacts: () => void 
           </Pressable>
         </Animated.View>
         <View style={{ height: FOLDERS }}>
-          <View style={[styles.folders, { backgroundColor: theme.card, borderColor: theme.glassBorder }]}>
+          <Glass style={styles.folders}>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.folderRow}>
               {folders.map((f, i) => {
                 const active = i === folder;
@@ -120,16 +133,16 @@ export function ChatListScreen({ onOpenContacts }: { onOpenContacts: () => void 
                 );
               })}
             </ScrollView>
-          </View>
+          </Glass>
         </View>
         {birthday && (
-          <View style={[styles.birthday, { backgroundColor: theme.card, borderColor: theme.glassBorder }]}>
+          <Glass style={styles.birthday}>
             <View style={{ flex: 1 }}>
               <Text style={[styles.birthdayTitle, { color: theme.text }]}>Add your birthday! 🎂</Text>
               <Text style={{ color: theme.muted, fontSize: 13.5 }}>Let your contacts know when to celebrate.</Text>
             </View>
             <HeaderButton icon="close" label="Hide birthday tip" color={theme.muted} onPress={() => setBirthday(false)} />
-          </View>
+          </Glass>
         )}
       </Animated.View>
 
@@ -160,28 +173,35 @@ export function ChatListScreen({ onOpenContacts }: { onOpenContacts: () => void 
         />
       </View>
 
-      <View style={[styles.camera, { bottom: insets.bottom + TAB_BAR_SPACE + 56, backgroundColor: theme.card, borderColor: theme.glassBorder }]}>
+      <Pressable
+        onPress={notice} accessibilityRole="button" accessibilityLabel="Add a story" hitSlop={5}
+        style={[styles.camera, { bottom: insets.bottom + TAB_BAR_SPACE + 56 }]}
+      >
+        <Glass style={styles.cameraGlass} />
         <Icon name="camera-outline" size={21} color={theme.text} />
-      </View>
+      </Pressable>
       <Fab icon="chat-plus" label="New message" onPress={() => navigation.navigate('NewMessage')} style={[styles.fab, { bottom: insets.bottom + TAB_BAR_SPACE - 4 }]} />
+      </GlassScene>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  header: { position: 'absolute', top: 0, left: 0, right: 0, overflow: 'hidden' },
+  header: { position: 'absolute', top: 0, left: 0, right: 0 },
+  back: { position: 'absolute', top: 0, left: 0, right: 0 },
   bar: { position: 'absolute', top: 0, left: 0, right: 0, flexDirection: 'row', alignItems: 'center', paddingLeft: 13, paddingRight: 6 },
   title: { flex: 1, fontSize: 22, fontWeight: '700', marginLeft: 10 },
   search: { height: 42, marginHorizontal: 12, borderRadius: 21, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, gap: 16 },
   searchText: { fontSize: 16 },
-  folders: { height: 40, marginHorizontal: 12, borderRadius: 20, borderWidth: 1, overflow: 'hidden', boxShadow: '0 1px 3px rgba(0,0,0,0.06)' },
-  folderRow: { padding: 3, gap: 2 },
+  folders: { height: 42, marginHorizontal: 12, borderRadius: 21, overflow: 'hidden' },
+  folderRow: { padding: 4, gap: 2 },
   folder: { height: 32, borderRadius: 16, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 13 },
   folderText: { fontSize: 15, fontWeight: '600' },
   count: { minWidth: 20, height: 19, borderRadius: 10, paddingHorizontal: 6, alignItems: 'center', justifyContent: 'center' },
   countText: { color: '#FFFFFF', fontSize: 11.5, fontWeight: '700' },
-  birthday: { height: 54, marginHorizontal: 12, borderRadius: 25, borderWidth: 1, flexDirection: 'row', alignItems: 'center', paddingLeft: 18, boxShadow: '0 1px 3px rgba(0,0,0,0.06)' },
+  birthday: { height: 54, marginHorizontal: 12, borderRadius: 25, flexDirection: 'row', alignItems: 'center', paddingLeft: 18 },
   birthdayTitle: { fontSize: 15, fontWeight: '600', marginBottom: 1 },
-  camera: { position: 'absolute', right: 27, width: 38, height: 38, borderRadius: 19, borderWidth: 1, alignItems: 'center', justifyContent: 'center', boxShadow: '0 1px 4px rgba(0,0,0,0.10)' },
+  camera: { position: 'absolute', right: 27, width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
+  cameraGlass: { ...StyleSheet.absoluteFill, borderRadius: 19 },
   fab: { position: 'absolute', right: 20 },
 });

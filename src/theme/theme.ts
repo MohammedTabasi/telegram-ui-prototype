@@ -30,26 +30,28 @@ export function buildTheme(mode: Mode, accentId: AccentId) {
     accent: accent.main,
     /** App name and selected folder: a slightly deeper accent on white. */
     brand: dark ? '#FFFFFF' : accent.brand,
-    background: dark ? '#181818' : '#FFFFFF',
+    background: dark ? '#171619' : '#FFFFFF',
     /** Page color behind rounded cards. */
-    backdrop: dark ? '#181818' : '#F2F2F5',
-    /** Rounded settings blocks and floating "glass" controls. */
-    card: dark ? '#232323' : '#FFFFFF',
-    glass: dark ? '#242424' : '#FFFFFF',
-    glassBorder: dark ? '#313131' : '#ECECEF',
+    backdrop: dark ? '#171619' : '#F2F2F5',
+    /** Rounded settings blocks. */
+    card: dark ? '#212023' : '#FFFFFF',
+    /** Floating glass controls: over the blur, and where there is no blur. */
+    glass: dark ? 'rgba(36,35,38,0.55)' : 'rgba(255,255,255,0.55)',
+    glassSolid: dark ? 'rgba(36,35,38,0.95)' : 'rgba(255,255,255,0.95)',
+    glassBorder: dark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)',
     /** Search field and other filled inputs. */
-    field: dark ? '#272727' : '#F4F3F6',
+    field: dark ? '#262528' : '#F4F3F6',
     /** Selected tab, folder and unread pin. */
     selected: `${accent.main}${dark ? '30' : '1C'}`,
     text: dark ? '#F7F7F7' : '#1C1C1E',
     muted: dark ? '#8C8C8C' : '#8A8A90',
-    divider: dark ? '#2E2E2E' : '#E8E8EC',
-    pressed: dark ? '#2C2C2C' : '#EFEFF2',
+    divider: dark ? '#2D2C2F' : '#E8E8EC',
+    pressed: dark ? '#2C2B2E' : '#EFEFF2',
     icon: dark ? '#A5A5A5' : '#7D7F86',
     danger: dark ? '#EC5B5B' : '#D9403F',
     badge: accent.main,
     badgeMuted: dark ? '#444444' : '#B8BBC4',
-    bubbleIn: dark ? '#232323' : '#FFFFFF',
+    bubbleIn: dark ? '#232225' : '#FFFFFF',
     bubbleOut: dark ? accent.bubbleDark : accent.bubbleLight,
     bubbleInMeta: dark ? '#8C8C8C' : '#8E979F',
     bubbleOutMeta: dark ? '#C2D3E3' : accentId === 'blue' ? '#4FA24B' : accent.brand,

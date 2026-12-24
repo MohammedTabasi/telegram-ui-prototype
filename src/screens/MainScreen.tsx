@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { BackHandler, StyleSheet, View } from 'react-native';
 import { useIsFocused } from '@react-navigation/native';
-import { FloatingTabBar, Tab, tabs } from '../components/FloatingTabBar';
+import { BottomFade, FloatingTabBar, Tab, tabs } from '../components/FloatingTabBar';
+import { GlassScene } from '../components/Glass';
 import { useTheme } from '../state/AppContext';
 import { ChatListScreen } from './04-ChatListScreen';
 import { ContactsScreen } from './06-ContactsScreen';
@@ -40,15 +41,19 @@ export function MainScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.background }}>
-      {tabs.filter((t) => visited.includes(t)).map((t) => (
-        <View
-          key={t} style={[StyleSheet.absoluteFill, t !== tab && styles.hidden]} pointerEvents={t === tab ? 'auto' : 'none'}
-          importantForAccessibility={t === tab ? 'auto' : 'no-hide-descendants'} aria-hidden={t !== tab}
-        >
-          {pages[t]()}
-        </View>
-      ))}
-      <FloatingTabBar active={tab} onChange={open} background={tab === 'Settings' || tab === 'Profile' ? theme.backdrop : theme.background} />
+      <GlassScene
+        content={tabs.filter((t) => visited.includes(t)).map((t) => (
+          <View
+            key={t} style={[StyleSheet.absoluteFill, t !== tab && styles.hidden]} pointerEvents={t === tab ? 'auto' : 'none'}
+            importantForAccessibility={t === tab ? 'auto' : 'no-hide-descendants'} aria-hidden={t !== tab}
+          >
+            {pages[t]()}
+            <BottomFade color={t === 'Settings' || t === 'Profile' ? theme.backdrop : theme.background} />
+          </View>
+        ))}
+      >
+        <FloatingTabBar active={tab} onChange={open} />
+      </GlassScene>
     </View>
   );
 }

@@ -4,6 +4,7 @@ import { useNavigation } from '@react-navigation/native';
 import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../state/AppContext';
+import { Glass } from './Glass';
 import { Icon, IconName } from './Icon';
 
 type HeaderButtonProps = {
@@ -20,9 +21,9 @@ export function HeaderButton({ icon, label, onPress, color, glass }: HeaderButto
   return (
     <Pressable
       accessibilityRole="button" accessibilityLabel={label} onPress={onPress} hitSlop={4}
-      style={[styles.button, glass && [styles.glass, { backgroundColor: theme.glass, borderColor: theme.glassBorder }]]}
-      android_ripple={{ color: theme.pressed, borderless: true, radius: 22 }}
+      style={styles.button} android_ripple={{ color: theme.pressed, borderless: true, radius: 22 }}
     >
+      {glass && <Glass style={styles.glass} />}
       <Icon name={icon} size={24} color={color ?? theme.text} />
     </Pressable>
   );
@@ -67,9 +68,10 @@ export function AppHeader({
         {children ?? (
           <Pressable
             onPress={onPressTitle} disabled={!onPressTitle}
-            style={[styles.titleArea, floating && [styles.titlePill, { backgroundColor: theme.glass, borderColor: theme.glassBorder }]]}
+            style={[styles.titleArea, floating && styles.titlePill]}
             accessibilityRole={onPressTitle ? 'button' : 'header'} accessibilityLabel={titleLabel}
           >
+            {floating && <Glass style={styles.glass} />}
             {avatar}
             <View style={styles.texts}>
               <Text numberOfLines={1} style={[styles.title, { color: theme.text }, !!subtitle && styles.titleSmall]}>{title}</Text>
@@ -106,7 +108,7 @@ export function HeaderMenu({ items, glass }: { items: MenuItem[]; glass?: boolea
         <View style={[styles.menu, { top: insets.top + 6, backgroundColor: theme.card }]}>
           {items.map((item) => (
             <React.Fragment key={item.label}>
-              {item.separated && <View style={[styles.menuGap, { backgroundColor: theme.dark ? '#181818' : '#F2F2F5' }]} />}
+              {item.separated && <View style={[styles.menuGap, { backgroundColor: theme.backdrop }]} />}
               <Pressable
                 style={styles.menuItem} accessibilityRole="menuitem" android_ripple={{ color: theme.pressed }}
                 onPress={() => { setOpen(false); item.onPress(); }}
@@ -127,9 +129,9 @@ const styles = StyleSheet.create({
   barFloating: { paddingHorizontal: 10, gap: 8 },
   floating: { position: 'absolute', top: 0, left: 0, right: 0, zIndex: 2 },
   button: { width: 46, height: 46, alignItems: 'center', justifyContent: 'center' },
-  glass: { borderRadius: 23, borderWidth: 1, boxShadow: '0 1px 4px rgba(0,0,0,0.10)' },
+  glass: { ...StyleSheet.absoluteFill, borderRadius: 23 },
   titleArea: { flex: 1, height: '100%', flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 6 },
-  titlePill: { height: 46, borderRadius: 23, borderWidth: 1, paddingLeft: 4, paddingRight: 16, boxShadow: '0 1px 4px rgba(0,0,0,0.10)' },
+  titlePill: { height: 46, paddingLeft: 5, paddingRight: 17 },
   texts: { flex: 1 },
   title: { fontSize: 20, fontWeight: '600' },
   titleSmall: { fontSize: 16.5 },

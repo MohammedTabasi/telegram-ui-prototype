@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { FlatList, KeyboardAvoidingView, StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -11,6 +11,7 @@ import { formatDay, isSameDay } from '../utils/format';
 import { Avatar } from './Avatar';
 import { ChatWallpaper } from './ChatWallpaper';
 import { Composer } from './Composer';
+import { GlassScene } from './Glass';
 import { MessageBubble } from './MessageBubble';
 
 export function ServicePill({ children }: { children: string }) {
@@ -22,13 +23,43 @@ export function ServicePill({ children }: { children: string }) {
   );
 }
 
-type Props = { chatId: string; isGroup?: boolean; highlightId?: string };
+type SceneProps = {
+  header: React.ReactNode;
+  /** Message field or mute button. */
+  footer: React.ReactNode;
+  /** The message list. It gets the space to leave free under the header and the footer. */
+  children: (space: { paddingTop: number; paddingBottom: number }) => React.ReactNode;
+};
+
+/** Messages scroll over the wallpaper, under a glass header and footer. Also used by the channel feed. */
+export function ChatScene({ header, footer, children }: SceneProps) {
+  const insets = useSafeAreaInsets();
+  const [footerHeight, setFooterHeight] = useState(insets.bottom + 60);
+  // The lists are inverted, so their top padding is the space at the bottom of the screen.
+  const space = { paddingTop: footerHeight + 4, paddingBottom: insets.top + HEADER_HEIGHT + 6 };
+  return (
+    <GlassScene
+      content={
+        <>
+          <ChatWallpaper />
+          <KeyboardAvoidingView behavior="padding" style={styles.fill}>{children(space)}</KeyboardAvoidingView>
+        </>
+      }
+    >
+      <KeyboardAvoidingView behavior="padding" pointerEvents="box-none" style={[StyleSheet.absoluteFill, styles.footer]}>
+        <View pointerEvents="box-none" onLayout={(e) => setFooterHeight(e.nativeEvent.layout.height)}>{footer}</View>
+      </KeyboardAvoidingView>
+      {header}
+    </GlassScene>
+  );
+}
+
+type Props = { chatId: string; header: React.ReactNode; isGroup?: boolean; highlightId?: string };
 
 /** Message list + composer, shared by the private chat and the group chat. */
-export function Conversation({ chatId, isGroup = false, highlightId }: Props) {
+export function Conversation({ chatId, header, isGroup = false, highlightId }: Props) {
   const { theme, sendMessage, dispatch } = useApp();
   const navigation = useNavigation();
-  const insets = useSafeAreaInsets();
   const messages = useMessages(chatId);
   const list = useRef<FlatList<Message>>(null);
   // An inverted list starts at the bottom, so index 0 must be the newest message.
@@ -91,33 +122,29 @@ export function Conversation({ chatId, isGroup = false, highlightId }: Props) {
   };
 
   return (
-    <KeyboardAvoidingView behavior="padding" style={styles.fill}>
-      <ChatWallpaper />
-      <View style={styles.fill}>
-        {messages.length === 0 ? (
-          <View style={styles.empty}>
-            <View style={[styles.emptyCard, { backgroundColor: theme.servicePill }]}>
-              <Text style={styles.emptyTitle}>No messages here yet…</Text>
-              <Text style={styles.emptyText}>Send a message to start the conversation.</Text>
-            </View>
+    <ChatScene header={header} footer={<Composer key={chatId} onSend={(text) => sendMessage(chatId, text)} />}>
+      {(space) => (messages.length === 0 ? (
+        <View style={styles.empty}>
+          <View style={[styles.emptyCard, { backgroundColor: theme.servicePill }]}>
+            <Text style={styles.emptyTitle}>No messages here yet…</Text>
+            <Text style={styles.emptyText}>Send a message to start the conversation.</Text>
           </View>
-        ) : (
-          <FlatList
-            ref={list} data={newestFirst} inverted keyExtractor={(m) => m.id} renderItem={renderItem}
-            // The list is inverted, so its bottom padding is the space under the floating header.
-            contentContainerStyle={{ paddingTop: 6, paddingBottom: insets.top + HEADER_HEIGHT + 6 }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled"
-            onScrollToIndexFailed={({ averageItemLength, index }) =>
-              list.current?.scrollToOffset({ offset: averageItemLength * index, animated: true })}
-          />
-        )}
-      </View>
-      <Composer key={chatId} onSend={(text) => sendMessage(chatId, text)} />
-    </KeyboardAvoidingView>
+        </View>
+      ) : (
+        <FlatList
+          ref={list} data={newestFirst} inverted keyExtractor={(m) => m.id} renderItem={renderItem}
+          contentContainerStyle={space} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled"
+          onScrollToIndexFailed={({ averageItemLength, index }) =>
+            list.current?.scrollToOffset({ offset: averageItemLength * index, animated: true })}
+        />
+      ))}
+    </ChatScene>
   );
 }
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
+  footer: { justifyContent: 'flex-end' },
   row: { flexDirection: 'row', alignItems: 'flex-end', paddingHorizontal: 12, paddingVertical: 1 },
   avatar: { width: 38, marginLeft: -5, marginRight: 11 },
   pill: { alignSelf: 'center', borderRadius: 14, paddingHorizontal: 11, paddingVertical: 4, marginTop: 10, marginBottom: 4, maxWidth: '85%' },

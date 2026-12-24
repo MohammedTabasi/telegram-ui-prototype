@@ -1,6 +1,7 @@
 import React from 'react';
 import { DarkTheme, DefaultTheme, NavigationContainer } from '@react-navigation/native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { NoticeProvider } from './src/components/Notice';
 import { RootNavigator } from './src/navigation/RootNavigator';
 import { AppProvider, useTheme } from './src/state/AppContext';
 import { ThemeTransition } from './src/theme/ThemeTransition';
@@ -12,9 +13,11 @@ function Root() {
   const navigationTheme = { ...base, colors: { ...base.colors, primary: theme.accent, background: theme.background } };
   return (
     <ThemeTransition>
-      <NavigationContainer theme={navigationTheme}>
-        <RootNavigator />
-      </NavigationContainer>
+      <NoticeProvider>
+        <NavigationContainer theme={navigationTheme}>
+          <RootNavigator />
+        </NavigationContainer>
+      </NoticeProvider>
     </ThemeTransition>
   );
 }
