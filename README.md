@@ -54,32 +54,41 @@ If the phone cannot reach the computer, run `npx expo start --tunnel`.
 | 19 | Settings | `19-SettingsScreen.tsx` |
 | 20 | Chat Appearance | `20-ChatAppearanceScreen.tsx` |
 
-Screens 4, 6 and 19 are the Chats, Contacts and Settings tabs of `MainScreen.tsx`. The fourth tab, `MyProfileScreen.tsx`, is an addition to the 20 required screens.
+Screens 4, 6 and 19 are the Chats, Contacts and Settings tabs of `MainScreen.tsx`. Two screens are additions to the 20 required ones: the fourth tab, `MyProfileScreen.tsx`, and the QR code page, `QrCodeScreen.tsx`.
 
 ## Details taken from the new design
 
-- **Chat list header:** pull down at the top to open the stories. Scroll up and the stories, then the search field, fold away, and search becomes an icon.
+- **Frosted glass:** the folder bar, the bottom menu, the chat header and the message field blur what is behind them. This needs Android 12 or newer. Older versions show a nearly solid color.
+- **Chat list header:** pull down at the top to open the stories. The small avatar next to the title travels into its place in the row. Scroll up and the stories, then the search field, fold away, and search becomes an icon.
+- **Tabs:** pages slide sideways, and each page keeps its scroll position.
+- **Contacts:** sorted by name. The sort icon switches to last seen time.
+- **Settings and Profile:** the avatar and the name fold into the header while the page scrolls.
+- **Three-dot menu:** grows out of its button.
 - **Folders:** All, University, Personal, Groups and Channels filter the list.
 - **Theme change:** the new theme spreads from the button that was tapped. `ThemeTransition.tsx` takes a picture of the screen and animates a circle over it. If the picture cannot be taken, the theme changes at once.
+- Controls outside the scope of the project answer with "Not part of this prototype".
 
 ## How the code is organized
 
 ```
 App.tsx              Providers and navigation theme
 src/navigation       The stack navigator and the params of each route
-src/screens          One file per required screen, plus MainScreen (tabs) and MyProfile
-src/components       Reusable pieces: MessageBubble, Avatar, AppHeader, ...
+src/screens          One file per required screen, plus MainScreen (tabs), MyProfile and QrCode
+src/components       Reusable pieces: MessageBubble, Avatar, AppHeader, Glass, ...
 src/state            AppContext: one reducer for chats, messages and appearance
 src/theme            Light and dark themes, accent colors, theme animation
 src/data             Fictional contacts, chats, folders, stories, media and countries
+src/utils            Date and number formats, keyboard state
+plugins              Build setting: no dark strip behind the Android navigation buttons
 assets               Logo and sample stock photos
 ```
 
 - **Navigation** passes only an id, such as `chatId`. Each screen looks up the chat in `AppContext`, so the profile, shared media and information screens always match the open conversation.
 - **MessageBubble** is used by the private chat, the group chat and the Chat Appearance preview. One theme or text-size change updates all of them.
+- **Glass** needs two layers: `GlassScene` takes the page that gets blurred as `content`, and the glass pieces as children.
 - State is kept in memory. Reloading the app restores the sample data.
 
-Attachments, voice messages and calls are outside the scope of the project. Their icons are part of the layout only.
+Attachments, voice messages and calls are outside the scope of the project. The strip setting in `plugins` works only in a real build, not in Expo Go.
 
 ## Design file and photos
 

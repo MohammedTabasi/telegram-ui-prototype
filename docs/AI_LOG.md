@@ -48,3 +48,23 @@ In English: "This is a project for my cross-platform app development course. Let
 **Output:**
 
 **What I changed and why:**
+
+## 5. Matching the look and motion of the real app
+
+**Prompt** (summary of my written request, sent with frames from two recordings of Telegram on my phone): make the prototype match the real app in eight steps: frosted glass and transparent edges, the folding chat list header, sliding tabs, Contacts, Settings, Profile, a QR code screen, and a three-dot menu that grows out of its button. Keep the black theme and all 20 screens, add only the package `expo-blur`, and never copy personal data from the pictures.
+
+**Output:** the eight steps, one commit for each. New files: `Glass.tsx`, `Notice.tsx`, `QrCodeScreen.tsx` and `withTransparentNavigationBar.js`. The screenshots of the changed screens were taken again.
+
+**Problems found, and the fixes made by the AI:**
+
+| Problem | Cause | Fix |
+| --- | --- | --- |
+| The `app.json` option for the strip behind the navigation buttons has no effect | This Expo version ignores `androidNavigationBar` | A small local config plugin sets the Android style (`plugins/withTransparentNavigationBar.js`) |
+| The "Message" hint disappeared in the browser | The glass layers were drawn over the text field | The field is positioned above them (`Composer.tsx`) |
+| Tapping a control outside the scope caused an error in the browser | `Keyboard.metrics` does not exist there | It is called only when it exists (`Notice.tsx`) |
+| While the stories opened, some appeared in the middle of the title | They started near their final place | They start behind the travelling avatar (`Stories.tsx`) |
+| Two very quick taps on the menu could leave the wrong page on screen (found by reading the code) | The second slide was skipped when the first had not moved yet | A slide always starts and replaces the one before it (`MainScreen.tsx`) |
+| The name in the Profile header was pale | The fade of the header was drawn over it | The name is on a layer above the header (`MyProfileScreen.tsx`) |
+| The shadow of the three-dot menu had its full size from the first frame | The shadow is not part of the growing card | It appears only when the card is nearly open (`AppHeader.tsx`) |
+
+The steps were checked in a desktop browser at phone size. The blur on Android and the smoothness on a real phone still had to be tested by hand.

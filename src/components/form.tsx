@@ -1,6 +1,6 @@
 /** Small form pieces used by sign-in, New Group and New Channel. */
 import React from 'react';
-import { Pressable, StyleSheet, Text, TextInput, TextInputProps, View } from 'react-native';
+import { Pressable, StyleSheet, Text, TextInput, TextInputProps } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useTheme } from '../state/AppContext';
 import { peerColor } from '../theme/theme';
