@@ -84,7 +84,7 @@ export function SettingsScreen({ onOpenProfile }: { onOpenProfile: () => void })
       <GlassScene content={content}>
         <AppHeader
           fade={between([60, 110], [0, 1])} title="Settings" titleOpacity={between([112, 136], [0, 1])} background={theme.backdrop}
-          left={<HeaderButton glass icon="qrcode" label="Show QR code" onPress={notice} />}
+          left={<HeaderButton glass icon="qrcode" label="Show QR code" onPress={() => navigation.navigate('QrCode')} />}
           right={
             <HeaderPill>
               <HeaderButton icon="magnify" label="Search settings" onPress={notice} />

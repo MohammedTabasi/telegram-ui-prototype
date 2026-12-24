@@ -19,6 +19,7 @@ import { ChannelFeedScreen } from '../screens/16-ChannelFeedScreen';
 import { ChannelInfoScreen } from '../screens/17-ChannelInfoScreen';
 import { NewChannelScreen } from '../screens/18-NewChannelScreen';
 import { ChatAppearanceScreen } from '../screens/20-ChatAppearanceScreen';
+import { QrCodeScreen } from '../screens/QrCodeScreen';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
@@ -45,6 +46,8 @@ export function RootNavigator() {
       <Stack.Screen name="ChannelInfo" component={ChannelInfoScreen} />
       <Stack.Screen name="NewChannel" component={NewChannelScreen} />
       <Stack.Screen name="ChatAppearance" component={ChatAppearanceScreen} />
+      {/* Transparent: the screen draws its own fade over the page below. */}
+      <Stack.Screen name="QrCode" component={QrCodeScreen} options={{ presentation: 'transparentModal', animation: 'none', gestureEnabled: false }} />
     </Stack.Navigator>
   );
 }

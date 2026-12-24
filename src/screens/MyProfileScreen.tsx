@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Image, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppHeader, HEADER_HEIGHT, HeaderButton, HeaderMenu } from '../components/AppHeader';
 import { Avatar } from '../components/Avatar';
@@ -28,6 +29,7 @@ const views = ['Posts', 'Archived Posts'] as const;
 /** The Profile tab. Not one of the 20 required screens. */
 export function MyProfileScreen({ active, onOpenSettings }: { active: boolean; onOpenSettings: () => void }) {
   const { theme, phone } = useApp();
+  const navigation = useNavigation();
   const notice = useNotice();
   const insets = useSafeAreaInsets();
   const window = useWindowDimensions();
@@ -122,7 +124,7 @@ export function MyProfileScreen({ active, onOpenSettings }: { active: boolean; o
       <GlassScene content={content}>
         <AppHeader
           fade={between([BUTTONS.y - HEADER_HEIGHT - 30, BUTTONS.y - HEADER_HEIGHT], [0, 1])} background={theme.backdrop}
-          left={<HeaderButton glass icon="qrcode" label="Show QR code" onPress={notice} />}
+          left={<HeaderButton glass icon="qrcode" label="Show QR code" onPress={() => navigation.navigate('QrCode')} />}
           right={
             <HeaderMenu
               glass

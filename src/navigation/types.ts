@@ -21,6 +21,8 @@ export type RootStackParamList = {
   ChannelInfo: { chatId: string };
   NewChannel: undefined;
   ChatAppearance: undefined;
+  /** Opened from the QR button in Settings and Profile. */
+  QrCode: undefined;
 };
 
 export type ScreenProps<Name extends keyof RootStackParamList> = NativeStackScreenProps<RootStackParamList, Name>;
