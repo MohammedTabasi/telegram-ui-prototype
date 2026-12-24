@@ -14,13 +14,11 @@ type PersonRowProps = {
   onPress?: () => void;
   /** Small text on the right, e.g. "owner" or "admin". */
   tag?: string;
-  /** Letter shown in the left column of the contact list. */
-  letter?: string;
   /** undefined = no selection control. */
   selected?: boolean;
 };
 
-export function PersonRow({ contact, onPress, tag, letter, selected }: PersonRowProps) {
+export function PersonRow({ contact, onPress, tag, selected }: PersonRowProps) {
   const theme = useTheme();
   const selectable = selected !== undefined;
   return (
@@ -29,7 +27,6 @@ export function PersonRow({ contact, onPress, tag, letter, selected }: PersonRow
       accessibilityRole={selectable ? 'checkbox' : 'button'} accessibilityLabel={contact.name}
       accessibilityState={selectable ? { checked: selected } : undefined} aria-checked={selectable ? selected : undefined}
     >
-      {letter !== undefined && <Text style={[styles.letter, { color: theme.muted }]}>{letter}</Text>}
       <View>
         <Avatar id={contact.id} name={contact.name} photo={contact.photo} size={46} />
         {selected && (
@@ -148,7 +145,6 @@ export function Fab({ icon, label, onPress, style }: { icon: IconName; label: st
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   person: { flexDirection: 'row', alignItems: 'center', minHeight: 60, paddingHorizontal: 14, gap: 14 },
-  letter: { width: 22, fontSize: 19, fontWeight: '600', textAlign: 'center' },
   check: { position: 'absolute', right: -3, bottom: -3, width: 21, height: 21, borderRadius: 11, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   name: { fontSize: 16.5, fontWeight: '600' },
   status: { fontSize: 14, marginTop: 2 },

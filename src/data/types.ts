@@ -8,6 +8,8 @@ export type Contact = {
   bio: string;
   /** "online" is drawn in the accent color, anything else in gray. */
   status: string;
+  /** Rough time since then. Only used to sort by last seen. */
+  minutesAway: number;
   photo?: ImageSourcePropType;
 };
 

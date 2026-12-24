@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { GestureResponderEvent, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, GestureResponderEvent, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../state/AppContext';
@@ -29,6 +30,13 @@ export function HeaderButton({ icon, label, onPress, color, glass }: HeaderButto
   );
 }
 
+/** One glass pill around several header buttons. */
+export function HeaderPill({ children }: { children: React.ReactNode }) {
+  return <Glass style={styles.pill}>{children}</Glass>;
+}
+
+type Opacity = number | Animated.AnimatedInterpolation<number>;
+
 type Props = {
   title?: string;
   subtitle?: string;
@@ -44,6 +52,12 @@ type Props = {
   children?: React.ReactNode;
   /** Chats: separate floating pieces over the wallpaper instead of a solid bar. */
   floating?: boolean;
+  /**
+   * Pages of the bottom menu: a centered title over the page, whose rows fade out
+   * under it. The value is the strength of the fade, for pages that start without it.
+   */
+  fade?: boolean | Opacity;
+  titleOpacity?: Opacity;
   /** Page color, when the screen uses the gray backdrop. */
   background?: string;
 };
@@ -52,11 +66,29 @@ export const HEADER_HEIGHT = 58;
 
 /** Top bar of every signed-in screen except the chat list, which has its own. */
 export function AppHeader({
-  title, subtitle, highlightSubtitle, avatar, onPressTitle, titleLabel, left, right, children, floating, background,
+  title, subtitle, highlightSubtitle, avatar, onPressTitle, titleLabel, left, right, children, floating, fade, titleOpacity = 1, background,
 }: Props) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
+  if (fade !== undefined) {
+    const color = background ?? theme.background;
+    return (
+      <View pointerEvents="box-none" style={[styles.floating, { paddingTop: insets.top }]}>
+        <StatusBar style={theme.dark ? 'light' : 'dark'} />
+        <Animated.View pointerEvents="none" style={[styles.fade, { opacity: typeof fade === 'boolean' ? Number(fade) : fade }]}>
+          <LinearGradient colors={[`${color}F2`, `${color}C8`, `${color}00`]} locations={[0, 0.6, 1]} style={StyleSheet.absoluteFill} />
+        </Animated.View>
+        <View pointerEvents="none" style={[styles.centered, { top: insets.top }]}>
+          <Animated.Text accessibilityRole="header" numberOfLines={1} style={[styles.title, { color: theme.text, opacity: titleOpacity }]}>{title}</Animated.Text>
+        </View>
+        <View style={[styles.bar, styles.barFloating, styles.sides]} pointerEvents="box-none">
+          {left ?? <View />}
+          {right}
+        </View>
+      </View>
+    );
+  }
   return (
     <View
       pointerEvents="box-none"
@@ -128,6 +160,10 @@ const styles = StyleSheet.create({
   bar: { height: HEADER_HEIGHT, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 6 },
   barFloating: { paddingHorizontal: 10, gap: 8 },
   floating: { position: 'absolute', top: 0, left: 0, right: 0, zIndex: 2 },
+  fade: { ...StyleSheet.absoluteFill, bottom: -12 },
+  centered: { position: 'absolute', left: 0, right: 0, height: HEADER_HEIGHT, alignItems: 'center', justifyContent: 'center' },
+  sides: { justifyContent: 'space-between' },
+  pill: { height: 46, borderRadius: 23, flexDirection: 'row', alignItems: 'center' },
   button: { width: 46, height: 46, alignItems: 'center', justifyContent: 'center' },
   glass: { ...StyleSheet.absoluteFill, borderRadius: 23 },
   titleArea: { flex: 1, height: '100%', flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 6 },

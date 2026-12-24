@@ -28,18 +28,18 @@ const daysAgo = (days: number, hour: number, minute: number) => {
 };
 
 export const contacts: Contact[] = [
-  { id: 'adam', name: 'Adam Saleh', username: 'adam_saleh', phone: '+970 599 000 101', bio: 'Football, code, repeat', status: 'last seen recently', photo: people.adam },
-  { id: 'dana', name: 'Dana Khoury', username: 'dana_k', phone: '+962 7 9000 0102', bio: 'Photographer in training', status: 'last seen 2 hours ago', photo: people.dana },
-  { id: 'fares', name: 'Fares Odeh', username: 'fares_odeh', phone: '+970 599 000 103', bio: 'Android developer', status: 'last seen yesterday at 22:14', photo: people.fares },
-  { id: 'hana', name: 'Hana Nasser', username: 'hana_n', phone: '+20 100 000 0104', bio: 'Always near a coffee shop', status: 'last seen recently', photo: people.hana },
-  { id: 'karim', name: 'Karim Aziz', username: 'karim_aziz', phone: '+966 50 000 0105', bio: 'Backend and hiking', status: 'online', photo: people.karim },
-  { id: 'lina', name: 'Lina Mansour', username: 'lina_mansour', phone: '+970 599 000 106', bio: 'UI designer. Pixels matter.', status: 'online', photo: people.lina },
-  { id: 'maya', name: 'Maya Tahan', username: 'maya_t', phone: '+44 7700 900107', bio: 'Reading week, every week', status: 'last seen 5 minutes ago', photo: people.maya },
-  { id: 'nour', name: 'Nour Hijazi', username: 'nour_hijazi', phone: '+970 599 000 108', bio: 'Data structures survivor', status: 'online', photo: people.nour },
-  { id: 'omar', name: 'Omar Jaber', username: 'omar_jaber', phone: '+971 50 000 0109', bio: 'Available', status: 'last seen within a week', photo: people.omar },
-  { id: 'rana', name: 'Rana Shaheen', username: 'rana_sh', phone: '+970 599 000 110', bio: 'Tea over coffee', status: 'last seen today at 08:40', photo: people.rana },
-  { id: 'tariq', name: 'Tariq Zaid', username: 'tariq_zaid', phone: '+90 500 000 01 11', bio: 'Travelling light', status: 'last seen a long time ago', photo: people.tariq },
-  { id: 'yara', name: 'Yara Issa', username: 'yara_issa', phone: '+970 599 000 112', bio: 'Class representative', status: 'online', photo: people.yara },
+  { id: 'adam', name: 'Adam Saleh', username: 'adam_saleh', phone: '+970 599 000 101', bio: 'Football, code, repeat', status: 'last seen recently', minutesAway: 3000, photo: people.adam },
+  { id: 'dana', name: 'Dana Khoury', username: 'dana_k', phone: '+962 7 9000 0102', bio: 'Photographer in training', status: 'last seen 2 hours ago', minutesAway: 120, photo: people.dana },
+  { id: 'fares', name: 'Fares Odeh', username: 'fares_odeh', phone: '+970 599 000 103', bio: 'Android developer', status: 'last seen yesterday at 22:14', minutesAway: 900, photo: people.fares },
+  { id: 'hana', name: 'Hana Nasser', username: 'hana_n', phone: '+20 100 000 0104', bio: 'Always near a coffee shop', status: 'last seen recently', minutesAway: 3000, photo: people.hana },
+  { id: 'karim', name: 'Karim Aziz', username: 'karim_aziz', phone: '+966 50 000 0105', bio: 'Backend and hiking', status: 'online', minutesAway: 0, photo: people.karim },
+  { id: 'lina', name: 'Lina Mansour', username: 'lina_mansour', phone: '+970 599 000 106', bio: 'UI designer. Pixels matter.', status: 'online', minutesAway: 0, photo: people.lina },
+  { id: 'maya', name: 'Maya Tahan', username: 'maya_t', phone: '+44 7700 900107', bio: 'Reading week, every week', status: 'last seen 5 minutes ago', minutesAway: 5, photo: people.maya },
+  { id: 'nour', name: 'Nour Hijazi', username: 'nour_hijazi', phone: '+970 599 000 108', bio: 'Data structures survivor', status: 'online', minutesAway: 0, photo: people.nour },
+  { id: 'omar', name: 'Omar Jaber', username: 'omar_jaber', phone: '+971 50 000 0109', bio: 'Available', status: 'last seen within a week', minutesAway: 10000, photo: people.omar },
+  { id: 'rana', name: 'Rana Shaheen', username: 'rana_sh', phone: '+970 599 000 110', bio: 'Tea over coffee', status: 'last seen today at 08:40', minutesAway: 300, photo: people.rana },
+  { id: 'tariq', name: 'Tariq Zaid', username: 'tariq_zaid', phone: '+90 500 000 01 11', bio: 'Travelling light', status: 'last seen a long time ago', minutesAway: 100000, photo: people.tariq },
+  { id: 'yara', name: 'Yara Issa', username: 'yara_issa', phone: '+970 599 000 112', bio: 'Class representative', status: 'online', minutesAway: 0, photo: people.yara },
 ];
 
 /** The id of a private chat is always the id of the contact. */

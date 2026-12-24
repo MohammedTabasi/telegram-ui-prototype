@@ -103,7 +103,7 @@ export function MainScreen() {
             importantForAccessibility={t === tab ? 'auto' : 'no-hide-descendants'} aria-hidden={t !== tab}
           >
             {pages[t]()}
-            <BottomFade color={t === 'Settings' || t === 'Profile' ? theme.backdrop : theme.background} />
+            <BottomFade color={t === 'Chats' ? theme.background : theme.backdrop} />
           </Animated.View>
         ))}
       >
