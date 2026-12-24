@@ -1,0 +1,91 @@
+# Telegram UI Prototype
+
+A React Native recreation of 20 Telegram screens, built for a university course project. The visual reference is **Telegram for Android in its 2026 design**: a floating bottom menu, stories and a search field that fold away while the chat list scrolls, chat folders, rounded cards and a black dark theme.
+
+This is a user interface prototype. All people, chats, groups, channels and phone numbers are fictional, all data is local, and nothing connects to Telegram.
+
+![All 20 screens](docs/screenshots/overview.jpg)
+
+## Demo sign-in
+
+| Step | What to enter |
+| --- | --- |
+| Phone number | Tap **Use a sample number**, or type any 7 digits or more |
+| Verification code | **12345** |
+
+## Setup
+
+You need [Node.js](https://nodejs.org) (LTS) and one of these:
+
+- an Android phone with **Expo Go** from Google Play, on the same Wi-Fi as the computer
+- an Android emulator from Android Studio
+
+```bash
+npm ci
+npx expo start
+```
+
+Then scan the QR code with Expo Go, or press `a` to open the running emulator.
+
+If the phone cannot reach the computer, run `npx expo start --tunnel`.
+
+## Screens
+
+| No. | Screen | File in `src/screens` |
+| --- | --- | --- |
+| 1 | Welcome | `01-WelcomeScreen.tsx` |
+| 2 | Phone Number | `02-PhoneNumberScreen.tsx` |
+| 3 | Verification Code | `03-VerificationCodeScreen.tsx` |
+| 4 | Chat List | `04-ChatListScreen.tsx` |
+| 5 | Global Search | `05-GlobalSearchScreen.tsx` |
+| 6 | Contacts | `06-ContactsScreen.tsx` |
+| 7 | New Message | `07-NewMessageScreen.tsx` |
+| 8 | Private Chat | `08-PrivateChatScreen.tsx` |
+| 9 | Contact Profile | `09-ContactProfileScreen.tsx` |
+| 10 | Shared Media | `10-SharedMediaScreen.tsx` |
+| 11 | Media Viewer | `11-MediaViewerScreen.tsx` |
+| 12 | Group Chat | `12-GroupChatScreen.tsx` |
+| 13 | Group Information | `13-GroupInfoScreen.tsx` |
+| 14 | New Group: Select Members | `14-SelectMembersScreen.tsx` |
+| 15 | New Group: Group Details | `15-GroupDetailsScreen.tsx` |
+| 16 | Channel Feed | `16-ChannelFeedScreen.tsx` |
+| 17 | Channel Information | `17-ChannelInfoScreen.tsx` |
+| 18 | New Channel | `18-NewChannelScreen.tsx` |
+| 19 | Settings | `19-SettingsScreen.tsx` |
+| 20 | Chat Appearance | `20-ChatAppearanceScreen.tsx` |
+
+Screens 4, 6 and 19 are the Chats, Contacts and Settings tabs of `MainScreen.tsx`. The fourth tab, `MyProfileScreen.tsx`, is an addition to the 20 required screens.
+
+## Details taken from the new design
+
+- **Chat list header:** pull down at the top to open the stories. Scroll up and the stories, then the search field, fold away, and search becomes an icon.
+- **Folders:** All, University, Personal, Groups and Channels filter the list.
+- **Theme change:** the new theme spreads from the button that was tapped. `ThemeTransition.tsx` takes a picture of the screen and animates a circle over it. If the picture cannot be taken, the theme changes at once.
+
+## How the code is organized
+
+```
+App.tsx              Providers and navigation theme
+src/navigation       The stack navigator and the params of each route
+src/screens          One file per required screen, plus MainScreen (tabs) and MyProfile
+src/components       Reusable pieces: MessageBubble, Avatar, AppHeader, ...
+src/state            AppContext: one reducer for chats, messages and appearance
+src/theme            Light and dark themes, accent colors, theme animation
+src/data             Fictional contacts, chats, folders, stories, media and countries
+assets               Logo and sample stock photos
+```
+
+- **Navigation** passes only an id, such as `chatId`. Each screen looks up the chat in `AppContext`, so the profile, shared media and information screens always match the open conversation.
+- **MessageBubble** is used by the private chat, the group chat and the Chat Appearance preview. One theme or text-size change updates all of them.
+- State is kept in memory. Reloading the app restores the sample data.
+
+Attachments, voice messages and calls are outside the scope of the project. Their icons are part of the layout only.
+
+## Design file and photos
+
+- Figma: [Telegram UI Prototype – 20 Screens](https://www.figma.com/design/2QvYKxl8IFXrKg13E5Iu7g)
+- Photos: [docs/PHOTO_CREDITS.md](docs/PHOTO_CREDITS.md)
+
+## Use of AI
+
+The prototype was developed with Claude. See [docs/AI_LOG.md](docs/AI_LOG.md) for the prompts, the output and the revisions.
