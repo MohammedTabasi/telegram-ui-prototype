@@ -89,6 +89,7 @@ export function SettingsScreen({ onOpenProfile }: { onOpenProfile: () => void })
             <HeaderPill>
               <HeaderButton icon="magnify" label="Search settings" onPress={notice} />
               <HeaderMenu
+                right={11}
                 items={[
                   { icon: 'camera-plus-outline', label: 'Set Profile Photo', onPress: notice },
                   { icon: 'logout', label: 'Log Out', onPress: logOut },

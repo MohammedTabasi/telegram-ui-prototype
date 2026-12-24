@@ -6,6 +6,7 @@ import { useTheme } from '../state/AppContext';
 import { peerColor } from '../theme/theme';
 import { initials } from '../utils/format';
 import { Icon } from './Icon';
+import { useNotice } from './Notice';
 
 export function PrimaryButton({ label, onPress, disabled }: { label: string; onPress: () => void; disabled?: boolean }) {
   const theme = useTheme();
@@ -33,13 +34,14 @@ export function LineInput({ label, style, ...props }: TextInputProps & { label: 
 /** Camera circle that turns into initials while the user types a name. */
 export function PhotoPlaceholder({ name, label }: { name: string; label: string }) {
   const theme = useTheme();
+  const notice = useNotice();
   const empty = !name.trim();
   return (
-    <View accessible accessibilityLabel={label}>
+    <Pressable onPress={notice} accessibilityRole="button" accessibilityLabel={label}>
       <LinearGradient colors={empty ? [theme.accent, theme.accent] : peerColor(name).avatar} style={styles.photo}>
         {empty ? <Icon name="camera-plus" size={28} color="#FFFFFF" /> : <Text style={styles.photoText}>{initials(name)}</Text>}
       </LinearGradient>
-    </View>
+    </Pressable>
   );
 }
 

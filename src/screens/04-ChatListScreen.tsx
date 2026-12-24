@@ -204,8 +204,8 @@ export function ChatListScreen({ onOpenContacts }: { onOpenContacts: () => void 
             items={[
               {
                 icon: theme.dark ? 'white-balance-sunny' : 'weather-night', label: theme.dark ? 'Day Mode' : 'Night Mode',
-                // The circle starts at the three-dot button.
-                onPress: () => setTimeout(() => switchTheme(theme.dark ? 'light' : 'dark', { x: window.width - 29, y: insets.top + BAR / 2 }), 260),
+                // Runs after the menu has closed. The circle starts at the three-dot button.
+                onPress: () => switchTheme(theme.dark ? 'light' : 'dark', { x: window.width - 29, y: insets.top + BAR / 2 }),
               },
               { icon: 'account-outline', label: 'Contacts', onPress: onOpenContacts, separated: true },
               { icon: 'account-multiple-outline', label: 'New Group', onPress: () => navigation.navigate('SelectMembers'), separated: true },
