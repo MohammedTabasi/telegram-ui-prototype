@@ -90,3 +90,20 @@ The steps were checked in a desktop browser at phone size. The blur on Android a
 | Menus would have had the same color as the chat list | They used the card color, which is now the color of that page | They have their own color, `raised` (`theme.ts`) |
 
 The steps were checked in a desktop browser at phone size, and the Android bundle was built without errors. The Android blur, the system buttons, the keyboard in the story viewer and the smoothness still had to be tested on the phone.
+
+## 7. Three bugs found on my phone
+
+**Prompt** (summary of my written request): fix three bugs that I found in Expo Go on Android 12. I gave the cause of each one and the fix I wanted, and asked for no new packages and no other design changes.
+
+**Output:** one commit for each bug. New file: `Menu.tsx`.
+
+| Problem | Cause | Fix |
+| --- | --- | --- |
+| The Profile grid showed two photos in a row instead of three | Three exact widths filled the row, so rounding to whole pixels pushed the third photo to the next line | Each row is its own `View` and its three photos share the width (`MyProfileScreen.tsx`) |
+| The chat list header sometimes stopped folding after a folder change | The scroll value of a closed folder had no reader left, so it lost its native node, while the list still wrote to the old one | An invisible view in every list keeps reading its scroll value (`04-ChatListScreen.tsx`) |
+| The strip behind the system buttons turned light while the three-dot menu was open | The menu was a `<Modal>`, a second Android window with a light strip | `MenuProvider` draws the menu inside the app, above everything (`Menu.tsx`, `App.tsx`) |
+| The strip turned light again after a theme change and stayed light | Probably `NavigationBar.setStyle`, which switches the contrast strip back on in Expo Go | In Expo Go the look of the whole app is set with `Appearance.setColorScheme` instead (`SystemBars.tsx`) |
+
+While moving the menu, the AI found in the source code of the gesture library that a swipe over a transparent layer reaches the page behind it. The menu is therefore outside `GestureHandlerRootView`.
+
+The grid (five screen widths) and the menu (look, position, closing by a tap outside) were checked in a desktop browser. The header fix, the strip, Android Back and the theme animation after the menu cannot be checked there and still had to be tested on the phone.
