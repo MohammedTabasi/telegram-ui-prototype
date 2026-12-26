@@ -54,7 +54,7 @@ function TabItem({ tab, selected, on, unread, onPress }: ItemProps) {
           </>
         )}
         {unread > 0 && (
-          <View style={[styles.badge, { backgroundColor: theme.accent, borderColor: theme.card }]}>
+          <View style={[styles.badge, { backgroundColor: theme.accent, borderColor: theme.raised }]}>
             <Text allowFontScaling={false} style={styles.badgeText}>{unread}</Text>
           </View>
         )}

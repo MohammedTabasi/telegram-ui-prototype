@@ -30,7 +30,7 @@ export function SharedMediaScreen({ navigation, route }: ScreenProps<'SharedMedi
   return (
     <View style={{ flex: 1, backgroundColor: theme.background }}>
       <AppHeader title={name} subtitle={counts[tab]} />
-      <View style={[styles.tabs, { backgroundColor: theme.card, ...theme.glassEdge }]} accessibilityRole="tablist">
+      <View style={[styles.tabs, { backgroundColor: theme.raised, ...theme.glassEdge }]} accessibilityRole="tablist">
         {tabs.map((t) => (
           <Pressable key={t} onPress={() => setTab(t)} style={[styles.tab, t === tab && { backgroundColor: theme.selected }]} accessibilityRole="tab" accessibilityLabel={t} accessibilityState={{ selected: t === tab }}>
             <Text style={[styles.tabText, { color: t === tab ? theme.accent : theme.muted }]}>{t}</Text>

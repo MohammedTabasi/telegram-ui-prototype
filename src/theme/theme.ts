@@ -32,9 +32,11 @@ export function buildTheme(mode: Mode, accentId: AccentId) {
     brand: dark ? '#FFFFFF' : accent.brand,
     background: dark ? '#171619' : '#FFFFFF',
     /** Page color behind rounded cards. */
-    backdrop: dark ? '#171619' : '#F2F2F5',
+    backdrop: dark ? '#000000' : '#F2F2F5',
     /** Rounded settings blocks. */
-    card: dark ? '#212023' : '#FFFFFF',
+    card: dark ? '#171619' : '#FFFFFF',
+    /** Menus and bars that lie over a page. */
+    raised: dark ? '#212023' : '#FFFFFF',
     /**
      * Floating glass controls. expo-blur adds a tint of its own (31% on Android), so
      * together they cover about 55% of what is behind the glass. The last one is used

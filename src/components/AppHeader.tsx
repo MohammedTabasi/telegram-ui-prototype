@@ -182,7 +182,7 @@ export function HeaderMenu({ items, glass, right = glass ? 10 : 6 }: MenuProps) 
                 <View style={styles.menuClip}>
                   <Animated.View style={[styles.menuClip, { transform: [{ translateX: from(across) }] }]}>
                     <Animated.View style={[styles.menuClip, { transform: [{ translateX: from(-across) }, { translateY: from(-down) }] }]}>
-                      <Animated.View style={[styles.menuClip, { backgroundColor: theme.card, transform: [{ translateX: from(across) }] }]}>
+                      <Animated.View style={[styles.menuClip, { backgroundColor: theme.raised, transform: [{ translateX: from(across) }] }]}>
                         <Animated.View
                           onLayout={(e) => { const { width, height } = e.nativeEvent.layout; if (!size) setSize({ width, height }); }}
                           style={[styles.menuCard, { transform: [{ translateX: from(-across) }, { translateY: from(down) }] }]}
@@ -190,7 +190,7 @@ export function HeaderMenu({ items, glass, right = glass ? 10 : 6 }: MenuProps) 
                           <Animated.View style={{ opacity: grow.interpolate({ inputRange: [0, 0.3, 1], outputRange: [0, 0.1, 1] }) }}>
                             {items.map((item) => (
                               <React.Fragment key={item.label}>
-                                {item.separated && <View style={[styles.menuGap, { backgroundColor: theme.backdrop }]} />}
+                                {item.separated && <View style={[styles.menuGap, { backgroundColor: theme.dark ? theme.background : theme.backdrop }]} />}
                                 <Pressable
                                   style={styles.menuItem} accessibilityRole="menuitem" android_ripple={{ color: theme.pressed }}
                                   onPress={() => close(item.onPress)}
