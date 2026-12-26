@@ -337,21 +337,30 @@ const FolderList = memo(function FolderList({ index, list, rows, events, top, bo
     },
   }), [events, index, list]);
   return (
-    <Animated.FlatList
-      ref={(view: FlatList<Row> | null) => { list.view = view; }}
-      data={rows} keyExtractor={(row) => row.chat.id} renderItem={({ item }) => <ChatRow chat={item.chat} message={item.message} />}
-      contentContainerStyle={{ paddingTop: top, paddingBottom: bottom, minHeight }}
-      contentOffset={{ x: 0, y: STORIES }} showsVerticalScrollIndicator={false}
-      onLayout={place} onScrollBeginDrag={events.onDrag} onScroll={onScroll} scrollEventThrottle={16}
-      snapToOffsets={[0, STORIES, STORIES + SEARCH]} snapToEnd={false} decelerationRate="normal"
-      onScrollEndDrag={(e: ScrollEvent) => { if (!e.nativeEvent.velocity?.y) events.onRest(index, e.nativeEvent.contentOffset.y); }}
-      onMomentumScrollEnd={(e: ScrollEvent) => events.onRest(index, e.nativeEvent.contentOffset.y)}
-    />
+    <>
+      {/*
+        Keeps scrollY in use while this list exists. The header only reads the scrollY of
+        the open folder. A value that nothing reads loses its native node, but onScroll
+        would still write to the old one, and the header would stand still on return.
+      */}
+      <Animated.View pointerEvents="none" collapsable={false} style={[styles.keeper, { transform: [{ translateY: list.scrollY }] }]} />
+      <Animated.FlatList
+        ref={(view: FlatList<Row> | null) => { list.view = view; }}
+        data={rows} keyExtractor={(row) => row.chat.id} renderItem={({ item }) => <ChatRow chat={item.chat} message={item.message} />}
+        contentContainerStyle={{ paddingTop: top, paddingBottom: bottom, minHeight }}
+        contentOffset={{ x: 0, y: STORIES }} showsVerticalScrollIndicator={false}
+        onLayout={place} onScrollBeginDrag={events.onDrag} onScroll={onScroll} scrollEventThrottle={16}
+        snapToOffsets={[0, STORIES, STORIES + SEARCH]} snapToEnd={false} decelerationRate="normal"
+        onScrollEndDrag={(e: ScrollEvent) => { if (!e.nativeEvent.velocity?.y) events.onRest(index, e.nativeEvent.contentOffset.y); }}
+        onMomentumScrollEnd={(e: ScrollEvent) => events.onRest(index, e.nativeEvent.contentOffset.y)}
+      />
+    </>
   );
 });
 
 const styles = StyleSheet.create({
   header: { position: 'absolute', top: 0, left: 0, right: 0 },
+  keeper: { position: 'absolute', width: 0, height: 0, opacity: 0 },
   back: { position: 'absolute', top: 0, left: 0, right: 0 },
   title: { position: 'absolute', height: BAR, lineHeight: BAR, fontSize: 22, fontWeight: '700', transformOrigin: 'left' },
   tools: { position: 'absolute', right: 6, height: BAR, flexDirection: 'row', alignItems: 'center' },
