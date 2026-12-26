@@ -24,6 +24,11 @@ const GRID_Y = 392;
 /** Scroll position at which the Posts switch reaches the header and stays there. */
 const STUCK = SWITCH.y - HEADER_HEIGHT;
 
+const COLUMNS = 3;
+const GAP = 2;
+/** The posts in rows. Rows that share their width out cannot wrap when a phone rounds to whole pixels. */
+const postRows = Array.from({ length: Math.ceil(posts.length / COLUMNS) }, (_, i) => posts.slice(i * COLUMNS, (i + 1) * COLUMNS));
+
 const views = ['Posts', 'Archived Posts'] as const;
 
 type Props = {
@@ -42,7 +47,7 @@ export function MyProfileScreen({ shown, onOpenSettings }: Props) {
   const [view, setView] = useState<(typeof views)[number]>('Posts');
   const scrollY = useRef(new Animated.Value(0)).current;
   const between = (inputRange: number[], outputRange: number[]) => scrollY.interpolate({ inputRange, outputRange, extrapolate: 'clamp' });
-  const tile = (window.width - 4) / 3;
+  const tileHeight = ((window.width - GAP * (COLUMNS - 1)) / COLUMNS) * 1.25;
 
   const buttons: { icon: IconName; label: string; onPress: () => void }[] = [
     { icon: 'camera-plus', label: 'Set Photo', onPress: notice },
@@ -99,12 +104,18 @@ export function MyProfileScreen({ shown, onOpenSettings }: Props) {
 
       {view === 'Posts' ? (
         <View style={styles.grid}>
-          {posts.map((post) => (
-            <Pressable key={post.id} onPress={notice} accessibilityRole="imagebutton" accessibilityLabel={`Post, ${plural(post.views, 'view')}`}>
-              <Image source={post.photo} style={{ width: tile, height: tile * 1.25 }} />
-              <View style={[styles.stat, { left: 5 }]}><Icon name="play" size={12} color="#FFFFFF" /><Text style={styles.statText}>{post.duration}</Text></View>
-              <View style={[styles.stat, { right: 5 }]}><Icon name="eye" size={12} color="#FFFFFF" /><Text style={styles.statText}>{post.views}</Text></View>
-            </Pressable>
+          {postRows.map((row) => (
+            <View key={row[0].id} style={styles.gridRow}>
+              {row.map((post) => (
+                <Pressable key={post.id} onPress={notice} accessibilityRole="imagebutton" accessibilityLabel={`Post, ${plural(post.views, 'view')}`} style={{ flex: 1 }}>
+                  <Image source={post.photo} style={{ width: '100%', height: tileHeight }} />
+                  <View style={[styles.stat, { left: 5 }]}><Icon name="play" size={12} color="#FFFFFF" /><Text style={styles.statText}>{post.duration}</Text></View>
+                  <View style={[styles.stat, { right: 5 }]}><Icon name="eye" size={12} color="#FFFFFF" /><Text style={styles.statText}>{post.views}</Text></View>
+                </Pressable>
+              ))}
+              {/* Empty places keep the photos of a short last row at their normal width. */}
+              {Array.from({ length: COLUMNS - row.length }, (_, i) => <View key={i} style={{ flex: 1 }} />)}
+            </View>
           ))}
         </View>
       ) : (
@@ -208,7 +219,8 @@ const styles = StyleSheet.create({
   switch: { zIndex: 1, height: SWITCH.height, alignItems: 'center' },
   switchPill: { height: SWITCH.height, borderRadius: SWITCH.height / 2, flexDirection: 'row', padding: 3 },
   segment: { borderRadius: SWITCH.height / 2, paddingHorizontal: 16, justifyContent: 'center' },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 2, borderTopLeftRadius: 16, borderTopRightRadius: 16, overflow: 'hidden' },
+  grid: { gap: GAP, borderTopLeftRadius: 16, borderTopRightRadius: 16, overflow: 'hidden' },
+  gridRow: { flexDirection: 'row', gap: GAP },
   stat: { position: 'absolute', bottom: 5, flexDirection: 'row', alignItems: 'center', gap: 3, borderRadius: 9, paddingHorizontal: 6, height: 18, backgroundColor: 'rgba(0,0,0,0.45)' },
   statText: { color: '#FFFFFF', fontSize: 11.5, fontWeight: '600' },
   empty: { alignItems: 'center', gap: 10, paddingTop: 50 },
