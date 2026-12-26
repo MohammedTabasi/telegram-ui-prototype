@@ -2,6 +2,7 @@ import React from 'react';
 import { DarkTheme, DefaultTheme, NavigationContainer } from '@react-navigation/native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { MenuProvider } from './src/components/Menu';
 import { NoticeProvider } from './src/components/Notice';
 import { SystemBars } from './src/components/SystemBars';
 import { RootNavigator } from './src/navigation/RootNavigator';
@@ -27,12 +28,14 @@ function Root() {
 
 export default function App() {
   return (
-    <GestureHandlerRootView style={{ flex: 1 }}>
-      <SafeAreaProvider>
-        <AppProvider>
-          <Root />
-        </AppProvider>
-      </SafeAreaProvider>
-    </GestureHandlerRootView>
+    <SafeAreaProvider>
+      <AppProvider>
+        <MenuProvider>
+          <GestureHandlerRootView style={{ flex: 1 }}>
+            <Root />
+          </GestureHandlerRootView>
+        </MenuProvider>
+      </AppProvider>
+    </SafeAreaProvider>
   );
 }

@@ -3,7 +3,8 @@
  * window behind the app. The app itself is drawn behind both bars.
  */
 import React, { useEffect, useRef } from 'react';
-import { Platform, StatusBar } from 'react-native';
+import { Appearance, Platform, StatusBar } from 'react-native';
+import { isRunningInExpoGo } from 'expo';
 import { NavigationBar } from 'expo-navigation-bar';
 import * as SystemUI from 'expo-system-ui';
 import { EdgeInsets, SafeAreaInsetsContext, SafeAreaProvider } from 'react-native-safe-area-context';
@@ -23,7 +24,12 @@ function apply() {
   // Not the <StatusBar> component: that one also sends "not hidden", and in Expo Go on
   // Android 11 to 14 React Native then stops drawing the app behind the bars.
   StatusBar.setBarStyle(look.dark ? 'light-content' : 'dark-content');
-  if (Platform.OS === 'android') NavigationBar.setStyle(look.dark ? 'light' : 'dark');
+  if (Platform.OS === 'android') {
+    // In Expo Go, setStyle seems to bring back the light strip behind the system buttons.
+    // There the look of the whole app is set instead, and Android colors the bar from that.
+    if (isRunningInExpoGo()) Appearance.setColorScheme(look.dark ? 'dark' : 'light');
+    else NavigationBar.setStyle(look.dark ? 'light' : 'dark');
+  }
   SystemUI.setBackgroundColorAsync(look.color).catch(() => {});
 }
 

@@ -1,12 +1,12 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, GestureResponderEvent, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import React from 'react';
+import { Animated, GestureResponderEvent, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../state/AppContext';
 import { Glass } from './Glass';
 import { Icon, IconName } from './Icon';
-import { ModalArea } from './SystemBars';
+import { MENU_BUTTON, MenuItem, useMenu } from './Menu';
 
 type HeaderButtonProps = {
   icon: IconName;
@@ -117,16 +117,6 @@ export function AppHeader({
   );
 }
 
-export type MenuItem = {
-  icon: IconName;
-  label: string;
-  onPress: () => void;
-  /** Draws a thick separator above this item. */
-  separated?: boolean;
-};
-
-const BUTTON = 46;
-
 type MenuProps = {
   items: MenuItem[];
   glass?: boolean;
@@ -134,88 +124,10 @@ type MenuProps = {
   right?: number;
 };
 
-/**
- * The three-dot menu. It starts as the button itself and grows to the left and down.
- *
- * Only transforms can be animated smoothly, so the card is never resized. Three
- * rounded clips move over it (sideways, up, and both), which keeps every corner of
- * the visible part round. Each layer undoes the movement of the one around it.
- */
+/** The three-dot button. Its menu is drawn by MenuProvider, above the whole app. */
 export function HeaderMenu({ items, glass, right = glass ? 10 : 6 }: MenuProps) {
-  const theme = useTheme();
-  const [open, setOpen] = useState(false);
-  const [size, setSize] = useState<{ width: number; height: number } | null>(null);
-  const grow = useRef(new Animated.Value(0)).current;
-  const closing = useRef(false);
-
-  // The size of the card is known after its first, invisible layout.
-  useEffect(() => {
-    if (!size) return;
-    Animated.timing(grow, { toValue: 1, duration: 180, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
-  }, [grow, size]);
-
-  const close = (then?: () => void) => {
-    if (closing.current) return;
-    closing.current = true;
-    Animated.timing(grow, { toValue: 0, duration: 130, easing: Easing.out(Easing.quad), useNativeDriver: true }).start(() => {
-      closing.current = false;
-      setOpen(false);
-      setSize(null);
-      then?.();
-    });
-  };
-
-  const from = (distance: number) => grow.interpolate({ inputRange: [0, 1], outputRange: [distance, 0] });
-  const across = (size?.width ?? BUTTON) - BUTTON;
-  const down = (size?.height ?? BUTTON) - BUTTON;
-  return (
-    <>
-      <HeaderButton glass={glass} icon="dots-vertical" label="More options" onPress={() => setOpen(true)} />
-      <Modal visible={open} transparent animationType="none" onRequestClose={() => close()} statusBarTranslucent navigationBarTranslucent>
-        <ModalArea>
-          {(insets) => (
-            <>
-              <Pressable style={StyleSheet.absoluteFill} onPress={() => close()} accessibilityLabel="Close menu" />
-              <View style={[styles.menu, { top: insets.top + 6, right, opacity: size ? 1 : 0 }]}>
-                {/* The shadow has the full size, so it waits until the card nearly fills it. */}
-                <Animated.View style={[StyleSheet.absoluteFill, styles.menuShadow, { opacity: grow.interpolate({ inputRange: [0, 0.88, 1], outputRange: [0, 0, 1] }) }]} />
-                <View style={styles.menuClip}>
-                  <Animated.View style={[styles.menuClip, { transform: [{ translateX: from(across) }] }]}>
-                    <Animated.View style={[styles.menuClip, { transform: [{ translateX: from(-across) }, { translateY: from(-down) }] }]}>
-                      <Animated.View style={[styles.menuClip, { backgroundColor: theme.raised, transform: [{ translateX: from(across) }] }]}>
-                        <Animated.View
-                          onLayout={(e) => { const { width, height } = e.nativeEvent.layout; if (!size) setSize({ width, height }); }}
-                          style={[styles.menuCard, { transform: [{ translateX: from(-across) }, { translateY: from(down) }] }]}
-                        >
-                          <Animated.View style={{ opacity: grow.interpolate({ inputRange: [0, 0.3, 1], outputRange: [0, 0.1, 1] }) }}>
-                            {items.map((item) => (
-                              <React.Fragment key={item.label}>
-                                {item.separated && <View style={[styles.menuGap, { backgroundColor: theme.dark ? theme.background : theme.backdrop }]} />}
-                                <Pressable
-                                  style={styles.menuItem} accessibilityRole="menuitem" android_ripple={{ color: theme.pressed }}
-                                  onPress={() => close(item.onPress)}
-                                >
-                                  <Icon name={item.icon} size={24} color={theme.text} />
-                                  <Text style={[styles.menuText, { color: theme.text }]}>{item.label}</Text>
-                                </Pressable>
-                              </React.Fragment>
-                            ))}
-                          </Animated.View>
-                          <Animated.View pointerEvents="none" style={[styles.button, styles.menuDots, { opacity: grow.interpolate({ inputRange: [0, 0.5, 1], outputRange: [1, 0, 0] }) }]}>
-                            <Icon name="dots-vertical" size={24} color={theme.text} />
-                          </Animated.View>
-                        </Animated.View>
-                      </Animated.View>
-                    </Animated.View>
-                  </Animated.View>
-                </View>
-              </View>
-            </>
-          )}
-        </ModalArea>
-      </Modal>
-    </>
-  );
+  const openMenu = useMenu();
+  return <HeaderButton glass={glass} icon="dots-vertical" label="More options" onPress={() => openMenu({ items, right })} />;
 }
 
 const styles = StyleSheet.create({
@@ -226,7 +138,7 @@ const styles = StyleSheet.create({
   centered: { position: 'absolute', left: 0, right: 0, height: HEADER_HEIGHT, alignItems: 'center', justifyContent: 'center' },
   sides: { justifyContent: 'space-between' },
   pill: { height: 46, borderRadius: 23, flexDirection: 'row', alignItems: 'center' },
-  button: { width: BUTTON, height: BUTTON, alignItems: 'center', justifyContent: 'center' },
+  button: { width: MENU_BUTTON, height: MENU_BUTTON, alignItems: 'center', justifyContent: 'center' },
   glass: { ...StyleSheet.absoluteFill, borderRadius: 23 },
   titleArea: { flex: 1, height: '100%', flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 6 },
   titlePill: { height: 46, paddingLeft: 5, paddingRight: 17 },
@@ -234,12 +146,4 @@ const styles = StyleSheet.create({
   title: { fontSize: 20, fontWeight: '600' },
   titleSmall: { fontSize: 16.5 },
   subtitle: { fontSize: 13, marginTop: 1 },
-  menu: { position: 'absolute' },
-  menuShadow: { borderRadius: 22, boxShadow: '0 4px 18px rgba(0,0,0,0.24)' },
-  menuClip: { borderRadius: 22, overflow: 'hidden' },
-  menuCard: { minWidth: 208 },
-  menuDots: { position: 'absolute', top: 0, right: 0 },
-  menuGap: { height: 7 },
-  menuItem: { flexDirection: 'row', alignItems: 'center', gap: 20, height: 50, paddingLeft: 20, paddingRight: 24 },
-  menuText: { fontSize: 16.5 },
 });
