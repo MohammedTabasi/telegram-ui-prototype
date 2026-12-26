@@ -18,6 +18,7 @@ import type { Chat, Message } from '../data/types';
 import { useApp } from '../state/AppContext';
 import { useSwitchTheme } from '../theme/ThemeTransition';
 import { createSlider, useSwipe } from '../utils/slider';
+import type { TabSwipe } from './MainScreen';
 
 /**
  * The header folds in two steps while the list scrolls:
@@ -36,7 +37,9 @@ type Row = { chat: Chat; message: Message };
 /** What is remembered for each folder: the scroll position, and the last one that is possible. */
 type List = { scrollY: Animated.Value; y: number; end: number; view: FlatList<Row> | null };
 
-export function ChatListScreen({ onOpenContacts }: { onOpenContacts: () => void }) {
+type Props = { onOpenContacts: () => void; tabSwipe: TabSwipe };
+
+export function ChatListScreen({ onOpenContacts, tabSwipe }: Props) {
   const { theme, chats, messages } = useApp();
   const navigation = useNavigation();
   const switchTheme = useSwitchTheme();
@@ -160,14 +163,27 @@ export function ChatListScreen({ onOpenContacts }: { onOpenContacts: () => void 
     if (!buttonsShown) showButtons(true);
   };
 
+  const last = folder === folders.length - 1;
+  /** The main pages are still sliding, so the finger moves them and not the folders. */
+  const holdsTabs = useRef(false);
   const swipe = useSwipe(window.width, {
     touch: matchAll,
-    start: () => slider.grab(Math.max(0, folder - 1), Math.min(folders.length - 1, folder + 1)),
-    move: slider.drag,
+    start: () => {
+      holdsTabs.current = tabSwipe.moving();
+      if (holdsTabs.current || last) tabSwipe.start();
+      slider.grab(Math.max(0, folder - 1), Math.min(folders.length - 1, folder + 1));
+    },
+    move: (pages) => {
+      if (holdsTabs.current) return tabSwipe.move(pages);
+      const beyond = slider.drag(pages);
+      // After the last folder, Contacts comes in.
+      if (last) tabSwipe.move(Math.max(0, beyond));
+    },
     end: (speed) => {
-      const next = slider.choose(folder, speed);
-      slider.settle(next, speed);
+      const next = holdsTabs.current ? folder : slider.choose(folder, speed);
+      slider.settle(next, holdsTabs.current ? 0 : speed);
       select(next);
+      if (holdsTabs.current || last) tabSwipe.end(speed);
     },
   });
 

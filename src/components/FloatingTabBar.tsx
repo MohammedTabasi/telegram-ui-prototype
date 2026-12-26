@@ -1,10 +1,9 @@
-import React, { useEffect, useRef } from 'react';
-import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
+import React from 'react';
+import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { currentUser, ME } from '../data/sampleData';
 import { useApp, useTheme } from '../state/AppContext';
-import { SLIDE_TIME } from '../utils/slider';
 import { Avatar } from './Avatar';
 import { Glass } from './Glass';
 import { Icon, IconName } from './Icon';
@@ -32,13 +31,12 @@ export function BottomFade({ color }: { color: string }) {
   );
 }
 
-/** One tab. The selected look lies over the normal one and fades in and out. */
-function TabItem({ tab, selected, unread, onPress }: { tab: Tab; selected: boolean; unread: number; onPress: () => void }) {
+type Shown = Animated.AnimatedInterpolation<number>;
+type ItemProps = { tab: Tab; selected: boolean; on: Shown; unread: number; onPress: () => void };
+
+/** One tab. The selected look lies over the normal one. `on` is 1 while its page is on screen, so it fades with the finger. */
+function TabItem({ tab, selected, on, unread, onPress }: ItemProps) {
   const theme = useTheme();
-  const on = useRef(new Animated.Value(selected ? 1 : 0)).current;
-  useEffect(() => {
-    Animated.timing(on, { toValue: selected ? 1 : 0, duration: SLIDE_TIME, easing: Easing.out(Easing.quad), useNativeDriver: true }).start();
-  }, [on, selected]);
   const off = on.interpolate({ inputRange: [0, 1], outputRange: [1, 0] });
   return (
     <Pressable onPress={onPress} accessibilityRole="tab" accessibilityLabel={`${tab} tab`} accessibilityState={{ selected }} style={styles.tab}>
@@ -65,7 +63,7 @@ function TabItem({ tab, selected, unread, onPress }: { tab: Tab; selected: boole
 }
 
 /** The floating glass menu. */
-export function FloatingTabBar({ active, onChange }: { active: Tab; onChange: (tab: Tab) => void }) {
+export function FloatingTabBar({ active, shown, onChange }: { active: Tab; shown: (tab: Tab) => Shown; onChange: (tab: Tab) => void }) {
   const { chats } = useApp();
   const insets = useSafeAreaInsets();
   const unread = chats.filter((c) => c.unread > 0).length;
@@ -73,7 +71,7 @@ export function FloatingTabBar({ active, onChange }: { active: Tab; onChange: (t
     <View pointerEvents="box-none" style={[styles.wrap, { paddingBottom: insets.bottom + 12 }]}>
       <Glass style={styles.bar}>
         {tabs.map((tab) => (
-          <TabItem key={tab} tab={tab} selected={tab === active} unread={tab === 'Chats' ? unread : 0} onPress={() => onChange(tab)} />
+          <TabItem key={tab} tab={tab} selected={tab === active} on={shown(tab)} unread={tab === 'Chats' ? unread : 0} onPress={() => onChange(tab)} />
         ))}
       </Glass>
     </View>

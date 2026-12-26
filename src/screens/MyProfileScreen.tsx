@@ -1,5 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import React, { useRef, useState } from 'react';
+import { Animated, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaFrame, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppHeader, HEADER_HEIGHT, HeaderButton, HeaderMenu } from '../components/AppHeader';
@@ -26,8 +26,14 @@ const STUCK = SWITCH.y - HEADER_HEIGHT;
 
 const views = ['Posts', 'Archived Posts'] as const;
 
+type Props = {
+  /** Grows from 0 to 1 while the page slides in. */
+  shown: Animated.AnimatedInterpolation<number>;
+  onOpenSettings: () => void;
+};
+
 /** The Profile tab. Not one of the 20 required screens. */
-export function MyProfileScreen({ active, onOpenSettings }: { active: boolean; onOpenSettings: () => void }) {
+export function MyProfileScreen({ shown, onOpenSettings }: Props) {
   const { theme, phone } = useApp();
   const navigation = useNavigation();
   const notice = useNotice();
@@ -35,16 +41,8 @@ export function MyProfileScreen({ active, onOpenSettings }: { active: boolean; o
   const window = useSafeAreaFrame();
   const [view, setView] = useState<(typeof views)[number]>('Posts');
   const scrollY = useRef(new Animated.Value(0)).current;
-  const enter = useRef(new Animated.Value(0)).current;
   const between = (inputRange: number[], outputRange: number[]) => scrollY.interpolate({ inputRange, outputRange, extrapolate: 'clamp' });
   const tile = (window.width - 4) / 3;
-
-  // The three buttons grow every time the tab opens.
-  useEffect(() => {
-    if (!active) return;
-    enter.setValue(0);
-    Animated.timing(enter, { toValue: 1, duration: 280, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
-  }, [active, enter]);
 
   const buttons: { icon: IconName; label: string; onPress: () => void }[] = [
     { icon: 'camera-plus', label: 'Set Photo', onPress: notice },
@@ -60,8 +58,9 @@ export function MyProfileScreen({ active, onOpenSettings }: { active: boolean; o
       onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], { useNativeDriver: true })}
     >
       <View style={[styles.buttons, { marginBottom: PHONE.y - BUTTONS.y - BUTTONS.height }]}>
+        {/* The three buttons grow while the page comes in. */}
         {buttons.map((button) => (
-          <Animated.View key={button.label} style={{ flex: 1, opacity: enter, transform: [{ scale: enter.interpolate({ inputRange: [0, 1], outputRange: [0.5, 1] }) }] }}>
+          <Animated.View key={button.label} style={{ flex: 1, opacity: shown, transform: [{ scale: shown.interpolate({ inputRange: [0, 1], outputRange: [0.5, 1] }) }] }}>
             <Folding scrollY={scrollY} y={BUTTONS.y} height={BUTTONS.height} radius={18}>
               <Pressable
                 onPress={button.onPress} accessibilityRole="button" accessibilityLabel={button.label}

@@ -1,6 +1,7 @@
 /** List building blocks shared by contacts, group members, settings and profiles. */
 import React from 'react';
 import { Platform, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import { useTheme } from '../state/AppContext';
 import type { Contact } from '../data/types';
 import { Avatar } from './Avatar';
@@ -89,6 +90,14 @@ type ToggleRowProps = { icon?: IconName; tile?: string; label: string; detail?: 
 
 export function ToggleRow({ icon, tile, label, detail, value, onChange }: ToggleRowProps) {
   const theme = useTheme();
+  // Dragging the switch turns it on or off. It starts before the swipe between the main pages can.
+  const drag = usePanGesture({
+    activeOffsetX: [-8, 8], failOffsetY: [-12, 12], disableReanimated: true, runOnJS: true,
+    onDeactivate: (e) => {
+      const on = e.translationX > 0;
+      if (!e.canceled && Math.abs(e.translationX) > 4 && on !== value) onChange(on);
+    },
+  });
   return (
     <Pressable
       style={styles.action} onPress={() => onChange(!value)} android_ripple={{ color: theme.pressed }}
@@ -100,12 +109,16 @@ export function ToggleRow({ icon, tile, label, detail, value, onChange }: Toggle
         {!!detail && <Text style={[styles.detail, { color: theme.muted }]}>{detail}</Text>}
       </View>
       {/* The whole row handles the tap, so the switch only displays the value. */}
-      <View pointerEvents="none" importantForAccessibility="no-hide-descendants" aria-hidden>
-        <Switch
-          {...webThumb} value={value} onValueChange={onChange} thumbColor="#FFFFFF"
-          trackColor={{ true: theme.accent, false: theme.dark ? '#555555' : '#C6C8CE' }}
-        />
-      </View>
+      <GestureDetector gesture={drag} touchAction="pan-y">
+        <View importantForAccessibility="no-hide-descendants" aria-hidden>
+          <View pointerEvents="none">
+            <Switch
+              {...webThumb} value={value} onValueChange={onChange} thumbColor="#FFFFFF"
+              trackColor={{ true: theme.accent, false: theme.dark ? '#555555' : '#C6C8CE' }}
+            />
+          </View>
+        </View>
+      </GestureDetector>
     </Pressable>
   );
 }

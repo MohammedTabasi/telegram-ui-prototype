@@ -32,9 +32,11 @@ export function createSlider() {
       from = now;
       limits = [min, max];
     },
-    /** `pages`: distance of the finger, in page widths. */
+    /** `pages`: distance of the finger, in page widths. Returns the part that goes past the limits. */
     drag(pages: number) {
-      position.setValue(clamp(from + pages, limits[0], limits[1]));
+      const place = clamp(from + pages, limits[0], limits[1]);
+      position.setValue(place);
+      return from + pages - place;
     },
     /**
      * The place to go to when the finger lets go of the page at `rest`. A short or slow
@@ -51,7 +53,7 @@ export function createSlider() {
     /** Goes on with the speed of the finger. */
     settle(place: number, speed: number, onEnd?: () => void) {
       Animated.spring(position, {
-        toValue: place, velocity: speed, stiffness: 320, damping: 36, mass: 1, overshootClamping: true,
+        toValue: place, velocity: now === place ? 0 : speed, stiffness: 320, damping: 36, mass: 1, overshootClamping: true,
         restDisplacementThreshold: 0.002, restSpeedThreshold: 0.02, useNativeDriver: true,
       }).start(({ finished }) => { if (finished) { now = place; onEnd?.(); } });
     },
