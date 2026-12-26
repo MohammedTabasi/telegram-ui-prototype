@@ -7,7 +7,8 @@
  *  - to light: the dark picture shrinks into the button and uncovers the light app
  */
 import React, { createContext, useCallback, useContext, useRef, useState } from 'react';
-import { Animated, Easing, Image, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Animated, Easing, Image, StyleSheet, View } from 'react-native';
+import { useSafeAreaFrame } from 'react-native-safe-area-context';
 import { captureRef } from 'react-native-view-shot';
 import { PlainGlassContext } from '../components/Glass';
 import { useApp } from '../state/AppContext';
@@ -26,7 +27,7 @@ const HALO = 1.4;
 
 export function ThemeTransition({ children }: { children: React.ReactNode }) {
   const { mode: currentMode, dispatch } = useApp();
-  const { width, height } = useWindowDimensions();
+  const { width, height } = useSafeAreaFrame();
   const content = useRef<React.ComponentRef<typeof View>>(null);
   const busy = useRef(false);
   const scale = useRef(new Animated.Value(1)).current;

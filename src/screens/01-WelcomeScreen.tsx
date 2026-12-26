@@ -1,6 +1,5 @@
 import React from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
-import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PrimaryButton } from '../components/form';
 import { useTheme } from '../state/AppContext';
@@ -11,7 +10,6 @@ export function WelcomeScreen({ navigation }: ScreenProps<'Welcome'>) {
   const insets = useSafeAreaInsets();
   return (
     <View style={[styles.screen, { backgroundColor: theme.background, paddingTop: insets.top, paddingBottom: insets.bottom + 28 }]}>
-      <StatusBar style={theme.dark ? 'light' : 'dark'} />
       <View style={styles.center}>
         <Image source={require('../../assets/logo.png')} style={styles.logo} accessibilityLabel="App logo" />
         <Text style={[styles.title, { color: theme.text }]}>Telegram</Text>

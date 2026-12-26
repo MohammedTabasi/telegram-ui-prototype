@@ -1,5 +1,6 @@
 import React, { memo } from 'react';
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { useSafeAreaFrame } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useTheme } from '../state/AppContext';
 import { Icon, IconName } from './Icon';
@@ -13,7 +14,7 @@ const CELL = 62;
 /** Gradient plus a faint doodle pattern behind every conversation. */
 export const ChatWallpaper = memo(function ChatWallpaper({ height }: { height?: number }) {
   const theme = useTheme();
-  const window = useWindowDimensions();
+  const window = useSafeAreaFrame();
   const columns = Math.ceil(window.width / CELL) + 1;
   const rows = Math.ceil((height ?? window.height) / CELL) + 1;
   return (

@@ -2,11 +2,11 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, GestureResponderEvent, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../state/AppContext';
 import { Glass } from './Glass';
 import { Icon, IconName } from './Icon';
+import { ModalArea } from './SystemBars';
 
 type HeaderButtonProps = {
   icon: IconName;
@@ -75,7 +75,6 @@ export function AppHeader({
     const color = background ?? theme.background;
     return (
       <View pointerEvents="box-none" style={[styles.floating, { paddingTop: insets.top }]}>
-        <StatusBar style={theme.dark ? 'light' : 'dark'} />
         <Animated.View pointerEvents="none" style={[styles.fade, { opacity: typeof fade === 'boolean' ? Number(fade) : fade }]}>
           <LinearGradient colors={[`${color}F2`, `${color}C8`, `${color}00`]} locations={[0, 0.6, 1]} style={StyleSheet.absoluteFill} />
         </Animated.View>
@@ -94,7 +93,6 @@ export function AppHeader({
       pointerEvents="box-none"
       style={[{ paddingTop: insets.top }, floating ? styles.floating : { backgroundColor: background ?? theme.background }]}
     >
-      <StatusBar style={theme.dark ? 'light' : 'dark'} />
       <View style={[styles.bar, floating && styles.barFloating]} pointerEvents="box-none">
         {left ?? <HeaderButton glass={floating} icon="arrow-left" label="Go back" onPress={() => navigation.goBack()} />}
         {children ?? (
@@ -145,7 +143,6 @@ type MenuProps = {
  */
 export function HeaderMenu({ items, glass, right = glass ? 10 : 6 }: MenuProps) {
   const theme = useTheme();
-  const insets = useSafeAreaInsets();
   const [open, setOpen] = useState(false);
   const [size, setSize] = useState<{ width: number; height: number } | null>(null);
   const grow = useRef(new Animated.Value(0)).current;
@@ -175,41 +172,47 @@ export function HeaderMenu({ items, glass, right = glass ? 10 : 6 }: MenuProps) 
     <>
       <HeaderButton glass={glass} icon="dots-vertical" label="More options" onPress={() => setOpen(true)} />
       <Modal visible={open} transparent animationType="none" onRequestClose={() => close()} statusBarTranslucent navigationBarTranslucent>
-        <Pressable style={StyleSheet.absoluteFill} onPress={() => close()} accessibilityLabel="Close menu" />
-        <View style={[styles.menu, { top: insets.top + 6, right, opacity: size ? 1 : 0 }]}>
-          {/* The shadow has the full size, so it waits until the card nearly fills it. */}
-          <Animated.View style={[StyleSheet.absoluteFill, styles.menuShadow, { opacity: grow.interpolate({ inputRange: [0, 0.88, 1], outputRange: [0, 0, 1] }) }]} />
-          <View style={styles.menuClip}>
-            <Animated.View style={[styles.menuClip, { transform: [{ translateX: from(across) }] }]}>
-              <Animated.View style={[styles.menuClip, { transform: [{ translateX: from(-across) }, { translateY: from(-down) }] }]}>
-                <Animated.View style={[styles.menuClip, { backgroundColor: theme.card, transform: [{ translateX: from(across) }] }]}>
-                  <Animated.View
-                    onLayout={(e) => { const { width, height } = e.nativeEvent.layout; if (!size) setSize({ width, height }); }}
-                    style={[styles.menuCard, { transform: [{ translateX: from(-across) }, { translateY: from(down) }] }]}
-                  >
-                    <Animated.View style={{ opacity: grow.interpolate({ inputRange: [0, 0.3, 1], outputRange: [0, 0.1, 1] }) }}>
-                      {items.map((item) => (
-                        <React.Fragment key={item.label}>
-                          {item.separated && <View style={[styles.menuGap, { backgroundColor: theme.backdrop }]} />}
-                          <Pressable
-                            style={styles.menuItem} accessibilityRole="menuitem" android_ripple={{ color: theme.pressed }}
-                            onPress={() => close(item.onPress)}
-                          >
-                            <Icon name={item.icon} size={24} color={theme.text} />
-                            <Text style={[styles.menuText, { color: theme.text }]}>{item.label}</Text>
-                          </Pressable>
-                        </React.Fragment>
-                      ))}
-                    </Animated.View>
-                    <Animated.View pointerEvents="none" style={[styles.button, styles.menuDots, { opacity: grow.interpolate({ inputRange: [0, 0.5, 1], outputRange: [1, 0, 0] }) }]}>
-                      <Icon name="dots-vertical" size={24} color={theme.text} />
+        <ModalArea>
+          {(insets) => (
+            <>
+              <Pressable style={StyleSheet.absoluteFill} onPress={() => close()} accessibilityLabel="Close menu" />
+              <View style={[styles.menu, { top: insets.top + 6, right, opacity: size ? 1 : 0 }]}>
+                {/* The shadow has the full size, so it waits until the card nearly fills it. */}
+                <Animated.View style={[StyleSheet.absoluteFill, styles.menuShadow, { opacity: grow.interpolate({ inputRange: [0, 0.88, 1], outputRange: [0, 0, 1] }) }]} />
+                <View style={styles.menuClip}>
+                  <Animated.View style={[styles.menuClip, { transform: [{ translateX: from(across) }] }]}>
+                    <Animated.View style={[styles.menuClip, { transform: [{ translateX: from(-across) }, { translateY: from(-down) }] }]}>
+                      <Animated.View style={[styles.menuClip, { backgroundColor: theme.card, transform: [{ translateX: from(across) }] }]}>
+                        <Animated.View
+                          onLayout={(e) => { const { width, height } = e.nativeEvent.layout; if (!size) setSize({ width, height }); }}
+                          style={[styles.menuCard, { transform: [{ translateX: from(-across) }, { translateY: from(down) }] }]}
+                        >
+                          <Animated.View style={{ opacity: grow.interpolate({ inputRange: [0, 0.3, 1], outputRange: [0, 0.1, 1] }) }}>
+                            {items.map((item) => (
+                              <React.Fragment key={item.label}>
+                                {item.separated && <View style={[styles.menuGap, { backgroundColor: theme.backdrop }]} />}
+                                <Pressable
+                                  style={styles.menuItem} accessibilityRole="menuitem" android_ripple={{ color: theme.pressed }}
+                                  onPress={() => close(item.onPress)}
+                                >
+                                  <Icon name={item.icon} size={24} color={theme.text} />
+                                  <Text style={[styles.menuText, { color: theme.text }]}>{item.label}</Text>
+                                </Pressable>
+                              </React.Fragment>
+                            ))}
+                          </Animated.View>
+                          <Animated.View pointerEvents="none" style={[styles.button, styles.menuDots, { opacity: grow.interpolate({ inputRange: [0, 0.5, 1], outputRange: [1, 0, 0] }) }]}>
+                            <Icon name="dots-vertical" size={24} color={theme.text} />
+                          </Animated.View>
+                        </Animated.View>
+                      </Animated.View>
                     </Animated.View>
                   </Animated.View>
-                </Animated.View>
-              </Animated.View>
-            </Animated.View>
-          </View>
-        </View>
+                </View>
+              </View>
+            </>
+          )}
+        </ModalArea>
       </Modal>
     </>
   );

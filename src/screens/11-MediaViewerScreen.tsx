@@ -1,9 +1,9 @@
 import React, { useRef, useState } from 'react';
-import { FlatList, Image, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
-import { StatusBar } from 'expo-status-bar';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { FlatList, Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaFrame, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { HeaderButton } from '../components/AppHeader';
 import { Icon } from '../components/Icon';
+import { SystemBars } from '../components/SystemBars';
 import type { MediaItem } from '../data/types';
 import { getShared, senderName } from '../state/AppContext';
 import { formatFull } from '../utils/format';
@@ -13,7 +13,7 @@ export function MediaViewerScreen({ navigation, route }: ScreenProps<'MediaViewe
   const { chatId, index: startIndex } = route.params;
   const { media } = getShared(chatId);
   const insets = useSafeAreaInsets();
-  const { width, height } = useWindowDimensions();
+  const { width, height } = useSafeAreaFrame();
   const list = useRef<FlatList<MediaItem>>(null);
   const [index, setIndex] = useState(startIndex);
   const current = media[index];
@@ -25,7 +25,7 @@ export function MediaViewerScreen({ navigation, route }: ScreenProps<'MediaViewe
 
   return (
     <View style={styles.screen}>
-      <StatusBar style="light" />
+      <SystemBars dark color="#000000" />
       <FlatList
         ref={list} data={media} horizontal pagingEnabled keyExtractor={(m) => m.id} showsHorizontalScrollIndicator={false}
         initialScrollIndex={startIndex} getItemLayout={(_, i) => ({ length: width, offset: width * i, index: i })}

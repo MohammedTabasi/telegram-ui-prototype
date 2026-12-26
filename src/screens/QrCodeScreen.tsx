@@ -1,11 +1,11 @@
 import React, { useCallback, useEffect, useRef } from 'react';
 import { Animated, BackHandler, Easing, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { StatusBar } from 'expo-status-bar';
 import Svg, { Path, Rect } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon, IconName } from '../components/Icon';
 import { useNotice } from '../components/Notice';
+import { SystemBars } from '../components/SystemBars';
 import { currentUser } from '../data/sampleData';
 import type { ScreenProps } from '../navigation/types';
 
@@ -73,7 +73,7 @@ export function QrCodeScreen({ navigation }: ScreenProps<'QrCode'>) {
 
   return (
     <Animated.View style={[styles.page, { opacity: shown, transform: [{ translateY: shown.interpolate({ inputRange: [0, 1], outputRange: [60, 0] }) }] }]}>
-      <StatusBar style="light" />
+      <SystemBars dark color="#0D0D0E" />
       <LinearGradient colors={['#0D0D0E', '#1E1E20', '#0D0D0E']} style={StyleSheet.absoluteFill} />
       <View style={[styles.row, { top: insets.top + 6 }]}>
         <Tool icon="close" label="Close" onPress={close} />

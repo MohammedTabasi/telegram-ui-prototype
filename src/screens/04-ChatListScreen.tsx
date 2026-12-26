@@ -1,9 +1,8 @@
 import React, { useCallback, useMemo, useRef, useState } from 'react';
-import { Animated, FlatList, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Animated, FlatList, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { StatusBar } from 'expo-status-bar';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useSafeAreaFrame, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { HeaderButton, HeaderMenu } from '../components/AppHeader';
 import { ChatRow } from '../components/ChatRow';
 import { TAB_BAR_SPACE } from '../components/FloatingTabBar';
@@ -37,7 +36,7 @@ export function ChatListScreen({ onOpenContacts }: { onOpenContacts: () => void 
   const switchTheme = useSwitchTheme();
   const notice = useNotice();
   const insets = useSafeAreaInsets();
-  const window = useWindowDimensions();
+  const window = useSafeAreaFrame();
   const [folder, setFolder] = useState(0);
   const [birthday, setBirthday] = useState(true);
   const [folded, setFolded] = useState(false);
@@ -118,7 +117,6 @@ export function ChatListScreen({ onOpenContacts }: { onOpenContacts: () => void 
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.background }}>
-      <StatusBar style={theme.dark ? 'light' : 'dark'} />
       <GlassScene color={theme.background} content={content}>
         {/* Moving part of the header: search, folders, birthday tip. */}
         <Animated.View pointerEvents="box-none" style={[styles.header, { height: headerHeight, paddingTop: top + STORIES, transform: [{ translateY: between([0, limit], [0, -limit]) }] }]}>

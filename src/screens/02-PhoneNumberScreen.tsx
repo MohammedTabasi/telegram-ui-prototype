@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { FlatList, KeyboardAvoidingView, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LineInput, PrimaryButton } from '../components/form';
 import { Icon } from '../components/Icon';
+import { ModalArea } from '../components/SystemBars';
 import { countries, defaultCountry } from '../data/countries';
 import { useApp } from '../state/AppContext';
 import type { ScreenProps } from '../navigation/types';
@@ -31,7 +31,6 @@ export function PhoneNumberScreen({ navigation }: ScreenProps<'PhoneNumber'>) {
 
   return (
     <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: theme.background }}>
-      <StatusBar style={theme.dark ? 'light' : 'dark'} />
       <ScrollView
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={[styles.content, { paddingTop: insets.top + 6, paddingBottom: insets.bottom + 24 }]}
@@ -71,28 +70,32 @@ export function PhoneNumberScreen({ navigation }: ScreenProps<'PhoneNumber'>) {
       </ScrollView>
 
       <Modal visible={pickerOpen} animationType="slide" onRequestClose={closePicker} statusBarTranslucent navigationBarTranslucent>
-        <View style={{ flex: 1, backgroundColor: theme.background, paddingTop: insets.top + 6 }}>
-          <View style={styles.pickerBar}>
-            <Pressable onPress={closePicker} style={styles.pickerClose} accessibilityRole="button" accessibilityLabel="Close country list">
-              <Icon name="close" size={24} color={theme.icon} />
-            </Pressable>
-            <LineInput label="Search country" value={query} onChangeText={setQuery} style={styles.pickerInput} />
-          </View>
-          <FlatList
-            data={matches} keyExtractor={(c) => c.name} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: insets.bottom }}
-            ListEmptyComponent={<Text style={[styles.none, { color: theme.muted }]}>No country found</Text>}
-            renderItem={({ item }) => (
-              <Pressable
-                style={styles.country} android_ripple={{ color: theme.pressed }} accessibilityRole="button" accessibilityLabel={item.name}
-                onPress={() => { if (item.name !== country.name) setNumber(''); setCountry(item); closePicker(); }}
-              >
-                <Text style={styles.flag}>{item.flag}</Text>
-                <Text style={[styles.boxText, { color: theme.text }]}>{item.name}</Text>
-                <Text style={[styles.countryCode, { color: theme.accent }]}>{item.code}</Text>
-              </Pressable>
-            )}
-          />
-        </View>
+        <ModalArea>
+          {(insets) => (
+            <View style={{ flex: 1, backgroundColor: theme.background, paddingTop: insets.top + 6 }}>
+              <View style={styles.pickerBar}>
+                <Pressable onPress={closePicker} style={styles.pickerClose} accessibilityRole="button" accessibilityLabel="Close country list">
+                  <Icon name="close" size={24} color={theme.icon} />
+                </Pressable>
+                <LineInput label="Search country" value={query} onChangeText={setQuery} style={styles.pickerInput} />
+              </View>
+              <FlatList
+                data={matches} keyExtractor={(c) => c.name} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: insets.bottom }}
+                ListEmptyComponent={<Text style={[styles.none, { color: theme.muted }]}>No country found</Text>}
+                renderItem={({ item }) => (
+                  <Pressable
+                    style={styles.country} android_ripple={{ color: theme.pressed }} accessibilityRole="button" accessibilityLabel={item.name}
+                    onPress={() => { if (item.name !== country.name) setNumber(''); setCountry(item); closePicker(); }}
+                  >
+                    <Text style={styles.flag}>{item.flag}</Text>
+                    <Text style={[styles.boxText, { color: theme.text }]}>{item.name}</Text>
+                    <Text style={[styles.countryCode, { color: theme.accent }]}>{item.code}</Text>
+                  </Pressable>
+                )}
+              />
+            </View>
+          )}
+        </ModalArea>
       </Modal>
     </KeyboardAvoidingView>
   );

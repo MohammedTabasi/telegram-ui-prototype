@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Image, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Animated, Easing, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useSafeAreaFrame, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppHeader, HEADER_HEIGHT, HeaderButton, HeaderMenu } from '../components/AppHeader';
 import { Avatar } from '../components/Avatar';
 import { TAB_BAR_SPACE } from '../components/FloatingTabBar';
@@ -32,7 +32,7 @@ export function MyProfileScreen({ active, onOpenSettings }: { active: boolean; o
   const navigation = useNavigation();
   const notice = useNotice();
   const insets = useSafeAreaInsets();
-  const window = useWindowDimensions();
+  const window = useSafeAreaFrame();
   const [view, setView] = useState<(typeof views)[number]>('Posts');
   const scrollY = useRef(new Animated.Value(0)).current;
   const enter = useRef(new Animated.Value(0)).current;

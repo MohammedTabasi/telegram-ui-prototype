@@ -22,7 +22,12 @@
     },
     "plugins": [
       "expo-font",
-      "./plugins/withTransparentNavigationBar"
+      [
+        "expo-navigation-bar",
+        {
+          "enforceContrast": false
+        }
+      ]
     ]
   }
 }

@@ -1,6 +1,5 @@
 import React, { useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon } from '../components/Icon';
 import { DEMO_CODE } from '../data/sampleData';
@@ -24,7 +23,6 @@ export function VerificationCodeScreen({ navigation, route }: ScreenProps<'Verif
 
   return (
     <View style={[styles.screen, { backgroundColor: theme.background, paddingTop: insets.top + 6 }]}>
-      <StatusBar style={theme.dark ? 'light' : 'dark'} />
       <Pressable onPress={() => navigation.goBack()} style={styles.back} accessibilityRole="button" accessibilityLabel="Go back">
         <Icon name="arrow-left" size={24} color={theme.icon} />
       </Pressable>
