@@ -23,6 +23,8 @@ export type RootStackParamList = {
   ChatAppearance: undefined;
   /** Opened from the QR button in Settings and Profile. */
   QrCode: undefined;
+  /** `top`: upper edge of the rings in the chat list. The story grows out of one of them. */
+  Story: { index: number; top: number };
 };
 
 export type ScreenProps<Name extends keyof RootStackParamList> = NativeStackScreenProps<RootStackParamList, Name>;

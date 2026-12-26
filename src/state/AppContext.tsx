@@ -18,6 +18,8 @@ type State = {
   textSize: number;
   /** Ids of the story parts that were watched. */
   seenParts: string[];
+  /** Ids of the story parts with a red heart. */
+  likedParts: string[];
 };
 
 type Action =
@@ -31,7 +33,8 @@ type Action =
   | { type: 'setMode'; mode: Mode }
   | { type: 'setAccent'; accent: AccentId }
   | { type: 'setTextSize'; size: number }
-  | { type: 'seePart'; partId: string };
+  | { type: 'seePart'; partId: string }
+  | { type: 'toggleLike'; partId: string };
 
 const newPrivateChat = (id: string): Chat => ({ id, type: 'private', contactId: id, pinned: false, muted: false, unread: 0 });
 
@@ -78,6 +81,11 @@ function reducer(state: State, action: Action): State {
       return { ...state, textSize: action.size };
     case 'seePart':
       return state.seenParts.includes(action.partId) ? state : { ...state, seenParts: [...state.seenParts, action.partId] };
+    case 'toggleLike':
+      return {
+        ...state,
+        likedParts: state.likedParts.includes(action.partId) ? state.likedParts.filter((id) => id !== action.partId) : [...state.likedParts, action.partId],
+      };
   }
 }
 
@@ -89,6 +97,7 @@ const initialState: State = {
   accent: 'blue',
   textSize: 16,
   seenParts: initialSeenParts,
+  likedParts: [],
 };
 
 type AppContextValue = State & {
