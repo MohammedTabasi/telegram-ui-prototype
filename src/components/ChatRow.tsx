@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { memo } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { chatIdentity, getContact, senderName, useTheme } from '../state/AppContext';
@@ -24,7 +24,7 @@ function chatStatus(chat: Chat) {
 }
 
 /** One conversation in the chat list or in the search results. */
-export function ChatRow({ chat, message, searchResult = false }: Props) {
+export const ChatRow = memo(function ChatRow({ chat, message, searchResult = false }: Props) {
   const theme = useTheme();
   const navigation = useNavigation();
   const { name, photo } = chatIdentity(chat);
@@ -77,7 +77,7 @@ export function ChatRow({ chat, message, searchResult = false }: Props) {
       </View>
     </Pressable>
   );
-}
+});
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },

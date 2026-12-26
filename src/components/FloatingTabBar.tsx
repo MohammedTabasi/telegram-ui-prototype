@@ -4,15 +4,13 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { currentUser, ME } from '../data/sampleData';
 import { useApp, useTheme } from '../state/AppContext';
+import { SLIDE_TIME } from '../utils/slider';
 import { Avatar } from './Avatar';
 import { Glass } from './Glass';
 import { Icon, IconName } from './Icon';
 
 export const tabs = ['Chats', 'Contacts', 'Settings', 'Profile'] as const;
 export type Tab = (typeof tabs)[number];
-
-/** Time a page takes to slide in, and the menu to change color. */
-export const SLIDE_TIME = 250;
 
 const icons: Record<Exclude<Tab, 'Profile'>, { outlined: IconName; filled: IconName }> = {
   Chats: { outlined: 'forum-outline', filled: 'forum' },

@@ -1,9 +1,10 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, BackHandler, Easing, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useIsFocused } from '@react-navigation/native';
-import { BottomFade, FloatingTabBar, SLIDE_TIME, Tab, tabs } from '../components/FloatingTabBar';
+import { BottomFade, FloatingTabBar, Tab, tabs } from '../components/FloatingTabBar';
 import { GlassScene } from '../components/Glass';
 import { useTheme } from '../state/AppContext';
+import { SLIDE_TIME } from '../utils/slider';
 import { ChatListScreen } from './04-ChatListScreen';
 import { ContactsScreen } from './06-ContactsScreen';
 import { SettingsScreen } from './19-SettingsScreen';
