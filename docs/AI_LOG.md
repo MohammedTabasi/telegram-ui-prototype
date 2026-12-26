@@ -68,3 +68,25 @@ In English: "This is a project for my cross-platform app development course. Let
 | The shadow of the three-dot menu had its full size from the first frame | The shadow is not part of the growing card | It appears only when the card is nearly open (`AppHeader.tsx`) |
 
 The steps were checked in a desktop browser at phone size. The blur on Android and the smoothness on a real phone still had to be tested by hand.
+
+## 6. Corrections after the test on my phone
+
+**Prompt** (summary of my written request, sent with frames that compare the app in Expo Go with Telegram on my phone): correct what is still different, in eight steps: darker and more transparent glass, the white strip behind the system buttons, swiping between folders and between tabs, story rings with seen and unseen parts, a story viewer that grows out of the ring, icons and logos, and black pages with dark cards. I gave the cause of the light glass, the target colors and the two logo files.
+
+**Output:** the eight steps, one commit for each. New files: `SystemBars.tsx`, `FolderBar.tsx`, `StoryRing.tsx`, `DrawnIcons.tsx`, `StoryScreen.tsx` and `slider.ts`. New packages: `expo-navigation-bar`, `expo-system-ui` and `react-native-gesture-handler`. `expo-status-bar` was removed.
+
+**Problems found, and the fixes made by the AI:**
+
+| Problem | Cause | Fix |
+| --- | --- | --- |
+| Glass looked light gray in the dark theme (found by me on the phone) | The list behind it had no background, and `expo-blur` fills empty pixels with the white Android window | `GlassScene` puts an opaque page color under its content (`Glass.tsx`) |
+| The glass of the bottom menu showed almost nothing | The fade at the end of the page was part of the picture that gets blurred | The fade is on its own layer now (`MainScreen.tsx`) |
+| White strip behind the system buttons (found by me on the phone) | In Expo Go, any mounted `<StatusBar>` ends drawing behind the bars on Android 11 to 14. Found in the source code, not on a phone | No `<StatusBar>` is mounted. `SystemBars.tsx` sets the styles directly |
+| The config plugin from section 5 was not needed | `expo-navigation-bar` has the same setting | `withTransparentNavigationBar.js` was deleted |
+| Two quick swipes moved only one folder | The second swipe was measured from the unfinished slide | The way of the finger decides (`slider.ts`) |
+| A swipe that stopped before the finger was lifted still changed the page in the browser | The gesture library keeps the last speed there | After 100 ms without movement the speed counts as zero (`slider.ts`) |
+| After opening the header over a list near its end, the header could not fold again | There was not enough list left to scroll | The kept scroll position leaves room for it (`04-ChatListScreen.tsx`) |
+| The new camera icon was invisible in the browser | It was drawn under its glass | It has a `View` around it (`04-ChatListScreen.tsx`) |
+| Menus would have had the same color as the chat list | They used the card color, which is now the color of that page | They have their own color, `raised` (`theme.ts`) |
+
+The steps were checked in a desktop browser at phone size, and the Android bundle was built without errors. The Android blur, the system buttons, the keyboard in the story viewer and the smoothness still had to be tested on the phone.
