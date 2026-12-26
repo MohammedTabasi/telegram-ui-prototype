@@ -94,7 +94,10 @@ export function QrCodeScreen({ navigation }: ScreenProps<'QrCode'>) {
               </React.Fragment>
             ))}
           </Svg>
-          <View style={styles.logoPlace}><Image source={require('../../assets/logo.png')} style={styles.logo} /></View>
+          <View style={styles.logoPlace}>
+            {/* The plane in the logo is transparent, so the white circle shows through it. */}
+            <View style={styles.logoBack}><Image source={require('../../assets/logo-qr.png')} style={styles.logo} /></View>
+          </View>
         </View>
         <Text numberOfLines={1} adjustsFontSizeToFit style={styles.username}>@{currentUser.username}</Text>
       </View>
@@ -136,6 +139,7 @@ const styles = StyleSheet.create({
   inGroup: { width: 46, height: 44, alignItems: 'center', justifyContent: 'center' },
   card: { alignItems: 'center', backgroundColor: '#FFFFFF', borderRadius: 34, paddingHorizontal: 44, paddingTop: 42, paddingBottom: 24, gap: 16 },
   logoPlace: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
-  logo: { width: 42, height: 42, borderRadius: 21 },
+  logoBack: { width: 54, height: 54, borderRadius: 27, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
+  logo: { width: 46, height: 46 },
   username: { color: '#000000', fontSize: 23, fontWeight: '800', maxWidth: 210 },
 });

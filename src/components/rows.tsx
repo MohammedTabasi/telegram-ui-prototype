@@ -143,14 +143,14 @@ export function ListLabel({ children }: { children: string }) {
 }
 
 /** Round floating action button. */
-export function Fab({ icon, label, onPress, style }: { icon: IconName; label: string; onPress: () => void; style?: object }) {
+export function Fab({ icon, label, onPress, style }: { icon: IconName | React.ReactElement; label: string; onPress: () => void; style?: object }) {
   const theme = useTheme();
   return (
     <Pressable
-      onPress={onPress} accessibilityRole="button" accessibilityLabel={label} android_ripple={{ color: 'rgba(255,255,255,0.3)', radius: 28 }}
+      onPress={onPress} accessibilityRole="button" accessibilityLabel={label} android_ripple={{ color: 'rgba(255,255,255,0.3)', radius: 25 }}
       style={[styles.fab, { backgroundColor: theme.accent }, style]}
     >
-      <Icon name={icon} size={25} color="#FFFFFF" />
+      {typeof icon === 'string' ? <Icon name={icon} size={25} color="#FFFFFF" /> : icon}
     </Pressable>
   );
 }
@@ -173,5 +173,5 @@ const styles = StyleSheet.create({
   gap: { height: 12 },
   footer: { fontSize: 13.5, paddingHorizontal: 30, paddingTop: 8, paddingBottom: 16 },
   listLabel: { fontSize: 14, fontWeight: '600', paddingHorizontal: 16, paddingVertical: 6 },
-  fab: { width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', boxShadow: '0 2px 6px rgba(0,0,0,0.3)' },
+  fab: { width: 50, height: 50, borderRadius: 25, alignItems: 'center', justifyContent: 'center', boxShadow: '0 2px 6px rgba(0,0,0,0.3)' },
 });

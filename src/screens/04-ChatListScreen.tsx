@@ -6,6 +6,7 @@ import { GestureDetector } from 'react-native-gesture-handler';
 import { useSafeAreaFrame, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { HeaderButton, HeaderMenu } from '../components/AppHeader';
 import { ChatRow } from '../components/ChatRow';
+import { CameraIcon, NewMessageIcon } from '../components/DrawnIcons';
 import { TAB_BAR_SPACE } from '../components/FloatingTabBar';
 import { FolderBar } from '../components/FolderBar';
 import { Glass, GlassScene } from '../components/Glass';
@@ -306,9 +307,10 @@ export function ChatListScreen({ onOpenContacts, tabSwipe }: Props) {
         >
           <Pressable onPress={notice} accessibilityRole="button" accessibilityLabel="Add a story" hitSlop={5} style={styles.camera}>
             <Glass deep style={styles.cameraGlass} />
-            <Icon name="camera-outline" size={21} color={theme.text} />
+            {/* In a browser an SVG without a View would be drawn under the glass. */}
+            <View><CameraIcon size={22} color={theme.text} /></View>
           </Pressable>
-          <Fab icon="chat-plus" label="New message" onPress={() => navigation.navigate('NewMessage')} />
+          <Fab icon={<NewMessageIcon size={23} color="#FFFFFF" plusColor={theme.accent} />} label="New message" onPress={() => navigation.navigate('NewMessage')} />
         </Animated.View>
       </GlassScene>
     </View>

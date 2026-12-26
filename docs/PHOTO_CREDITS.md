@@ -29,3 +29,12 @@ All photos are licensed stock from Magnific (Freepik), cropped and resized for t
 | `assets/media/aurora.jpg` | 10758800 | vertical shot aurora sky hills mountains covered with snow norway |
 
 `project-team.jpg`, `campus-news.jpg` and `weekend-hikers.jpg` are crops of `desk`, `campus` and `forest`.
+
+## Logos
+
+Licensed icons from Magnific (Freepik), used unchanged. Telegram and its logo belong to Telegram. This is a non-commercial course project and is not affiliated with Telegram.
+
+| File | Stock ID | Used on |
+| --- | --- | --- |
+| `assets/logo.png` | 5968804 | Welcome screen |
+| `assets/logo-qr.png` | 5968940 | Center of the QR code |
