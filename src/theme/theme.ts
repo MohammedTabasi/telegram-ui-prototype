@@ -57,6 +57,8 @@ export function buildTheme(mode: Mode, accentId: AccentId) {
     pressed: dark ? '#2C2B2E' : '#EFEFF2',
     icon: dark ? '#A5A5A5' : '#7D7F86',
     danger: dark ? '#EC5B5B' : '#D9403F',
+    /** Ring part of a story that was seen. */
+    storySeen: dark ? '#4A4A4C' : '#C7C8CD',
     badge: accent.main,
     badgeMuted: dark ? '#444444' : '#B8BBC4',
     bubbleIn: dark ? '#232225' : '#FFFFFF',

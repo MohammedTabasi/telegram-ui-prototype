@@ -1,36 +1,23 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Image, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useSafeAreaFrame, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { stories } from '../data/folders';
 import { currentUser, ME } from '../data/sampleData';
-import { getContact, useTheme } from '../state/AppContext';
+import { chatIdentity, findChat, useApp } from '../state/AppContext';
 import { Avatar } from './Avatar';
 import { HeaderButton } from './AppHeader';
 import { Icon } from './Icon';
 import { useNotice } from './Notice';
-
-const RING = ['#5BE36B', '#3FC9D6'] as const;
-
-/** Green ring around the avatar of someone with a new story. */
-function StoryRing({ contactId, size, gapColor }: { contactId: string; size: number; gapColor: string }) {
-  const contact = getContact(contactId);
-  return (
-    <LinearGradient colors={RING} style={[styles.center, { width: size, height: size, borderRadius: size / 2 }]}>
-      <View style={[styles.center, { backgroundColor: gapColor, width: size - 4, height: size - 4, borderRadius: size / 2 }]}>
-        <Avatar id={contact.id} name={contact.name} photo={contact.photo} size={size - 9} />
-      </View>
-    </LinearGradient>
-  );
-}
+import { RING_SIZE, StoryRing } from './StoryRing';
 
 /** Maps the opening of the header (0 = folded, 1 = stories open) to a style value. */
 export type Opening = (points: [progress: number, value: number][]) => Animated.AnimatedInterpolation<number>;
 
 const ITEM = 70;
-const STEP = ITEM + 4;
 const LEFT = 8;
-const RING_SIZE = 59;
+/** Distance of two stories. On a narrow phone they move together, so all of them fit. */
+const stepOf = (width: number) => Math.min(ITEM + 4, (width - LEFT - ITEM) / stories.length);
 /** Size and place of the small avatar next to the title. */
 export const SMALL_RING = 36;
 const SMALL_LEFT = 13;
@@ -50,14 +37,15 @@ type StoriesProps = {
  * it sits small next to the title and moves into its place in the row.
  */
 export function StoriesRow({ opening, open, onOpen, top, bar }: StoriesProps) {
-  const theme = useTheme();
+  const { theme, chats } = useApp();
   const notice = useNotice();
+  const step = stepOf(useSafeAreaFrame().width);
   const [viewer, setViewer] = useState<number | null>(null);
   const small = SMALL_RING / RING_SIZE;
-  const toSmallX = SMALL_LEFT + SMALL_RING / 2 - (LEFT + STEP + ITEM / 2);
+  const toSmallX = SMALL_LEFT + SMALL_RING / 2 - (LEFT + step + ITEM / 2);
   const toSmallY = -(bar + RING_SIZE) / 2;
   const label = [styles.name, { color: theme.text, opacity: opening([[0.72, 0], [1, 1]]) }];
-  const place = (index: number) => ({ top, left: LEFT + STEP * index });
+  const place = (index: number) => ({ top, left: LEFT + step * index });
   /** The other stories come out from behind the travelling avatar. */
   const appear = (from: number) => ({
     opacity: opening([[0.5, 0], [0.7, 1]]),
@@ -81,7 +69,7 @@ export function StoriesRow({ opening, open, onOpen, top, bar }: StoriesProps) {
       </Animated.View>
 
       {stories.map((story, index) => {
-        const name = getContact(story.contactId).name;
+        const name = chatIdentity(findChat(chats, story.chatId)).name;
         const travels = index === 0;
         const motion = travels
           ? {
@@ -90,11 +78,11 @@ export function StoriesRow({ opening, open, onOpen, top, bar }: StoriesProps) {
                 { translateY: opening([[0, toSmallY], [0.36, toSmallY * 0.82], [0.5, toSmallY * 0.7], [0.65, toSmallY * 0.35], [1, 0]]) },
               ],
             }
-          : appear(toSmallX * 0.88 - STEP * index);
+          : appear(toSmallX * 0.88 - step * index);
         return (
           // The travelling avatar stays above its neighbors.
           <Animated.View
-            key={story.contactId} style={[styles.item, place(index + 1), motion, travels && styles.above]}
+            key={story.chatId} style={[styles.item, place(index + 1), motion, travels && styles.above]}
             pointerEvents={travels ? 'box-none' : open ? 'auto' : 'none'}
           >
             <Animated.View style={travels && { transform: [{ scale: opening([[0, small], [0.5, small * 1.08], [0.65, 0.8], [1, 1]]) }] }}>
@@ -102,7 +90,7 @@ export function StoriesRow({ opening, open, onOpen, top, bar }: StoriesProps) {
                 onPress={open ? () => setViewer(index) : onOpen} accessibilityRole="button"
                 accessibilityLabel={open ? `Story of ${name}` : 'Show stories'}
               >
-                <StoryRing contactId={story.contactId} size={RING_SIZE} gapColor={theme.background} />
+                <StoryRing story={story} />
               </Pressable>
             </Animated.View>
             <Animated.Text numberOfLines={1} style={label}>{name.split(' ')[0]}</Animated.Text>
@@ -118,22 +106,26 @@ export function StoriesRow({ opening, open, onOpen, top, bar }: StoriesProps) {
 function StoryViewer({ index, onChange }: { index: number; onChange: (index: number | null) => void }) {
   const insets = useSafeAreaInsets();
   const progress = useRef(new Animated.Value(0)).current;
+  const { chats, dispatch } = useApp();
   const story = stories[index];
-  const contact = getContact(story.contactId);
-  const next = () => onChange(index + 1 < stories.length ? index + 1 : null);
+  const [partIndex, setPart] = useState(0);
+  const part = story.parts[partIndex];
+  const { name, photo } = chatIdentity(findChat(chats, story.chatId));
+  const next = () => (partIndex + 1 < story.parts.length ? setPart(partIndex + 1) : onChange(index + 1 < stories.length ? index + 1 : null));
 
   useEffect(() => {
+    dispatch({ type: 'seePart', partId: part.id });
+    progress.setValue(0);
     const run = Animated.timing(progress, { toValue: 1, duration: 4500, easing: Easing.linear, useNativeDriver: false });
     run.start(({ finished }) => { if (finished) next(); });
     return () => run.stop();
-    // The viewer is remounted for every story, so this runs once per story.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [part.id]);
 
   return (
     <Modal visible animationType="fade" onRequestClose={() => onChange(null)} statusBarTranslucent navigationBarTranslucent>
       <View style={styles.viewer}>
-        <Image source={story.photo} style={StyleSheet.absoluteFill} resizeMode="cover" />
+        <Image source={part.photo} style={StyleSheet.absoluteFill} resizeMode="cover" />
         <View style={styles.zones}>
           <Pressable style={styles.zone} onPress={() => onChange(Math.max(0, index - 1))} accessibilityLabel="Previous story" />
           <Pressable style={styles.zone} onPress={next} accessibilityLabel="Next story" />
@@ -143,8 +135,8 @@ function StoryViewer({ index, onChange }: { index: number; onChange: (index: num
             <Animated.View style={[styles.fill, { width: progress.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }) }]} />
           </View>
           <View style={styles.viewerBar}>
-            <Avatar id={contact.id} name={contact.name} photo={contact.photo} size={36} />
-            <Text style={styles.viewerName}>{contact.name}</Text>
+            <Avatar id={story.chatId} name={name} photo={photo} size={36} />
+            <Text style={styles.viewerName}>{name}</Text>
             <HeaderButton icon="close" label="Close story" color="#FFFFFF" onPress={() => onChange(null)} />
           </View>
         </LinearGradient>

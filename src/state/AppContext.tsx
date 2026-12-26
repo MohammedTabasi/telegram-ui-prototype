@@ -5,6 +5,7 @@
  */
 import React, { createContext, useContext, useEffect, useMemo, useReducer, useRef } from 'react';
 import { contacts, currentUser, emptyShared, initialChats, initialMessages, ME, SERVICE, sharedContent } from '../data/sampleData';
+import { initialSeenParts } from '../data/folders';
 import type { ChannelChat, Chat, Contact, GroupChat, Message } from '../data/types';
 import { AccentId, buildTheme, Mode, Theme } from '../theme/theme';
 
@@ -15,6 +16,8 @@ type State = {
   mode: Mode;
   accent: AccentId;
   textSize: number;
+  /** Ids of the story parts that were watched. */
+  seenParts: string[];
 };
 
 type Action =
@@ -27,7 +30,8 @@ type Action =
   | { type: 'toggleReaction'; messageId: string; emoji: string }
   | { type: 'setMode'; mode: Mode }
   | { type: 'setAccent'; accent: AccentId }
-  | { type: 'setTextSize'; size: number };
+  | { type: 'setTextSize'; size: number }
+  | { type: 'seePart'; partId: string };
 
 const newPrivateChat = (id: string): Chat => ({ id, type: 'private', contactId: id, pinned: false, muted: false, unread: 0 });
 
@@ -72,6 +76,8 @@ function reducer(state: State, action: Action): State {
       return { ...state, accent: action.accent };
     case 'setTextSize':
       return { ...state, textSize: action.size };
+    case 'seePart':
+      return state.seenParts.includes(action.partId) ? state : { ...state, seenParts: [...state.seenParts, action.partId] };
   }
 }
 
@@ -82,6 +88,7 @@ const initialState: State = {
   mode: 'light',
   accent: 'blue',
   textSize: 16,
+  seenParts: initialSeenParts,
 };
 
 type AppContextValue = State & {
@@ -167,10 +174,9 @@ export function getContact(id: string): Contact {
 export const senderName = (id: string) => (id === ME ? 'You' : contacts.find((c) => c.id === id)?.name ?? '');
 
 /** Finds a chat. A contact without history gets an empty private chat. */
-export function useChat(chatId: string): Chat {
-  const { chats } = useApp();
-  return chats.find((c) => c.id === chatId) ?? newPrivateChat(chatId);
-}
+export const findChat = (chats: Chat[], chatId: string): Chat => chats.find((c) => c.id === chatId) ?? newPrivateChat(chatId);
+
+export const useChat = (chatId: string) => findChat(useApp().chats, chatId);
 
 export function useMessages(chatId: string) {
   const { messages } = useApp();
