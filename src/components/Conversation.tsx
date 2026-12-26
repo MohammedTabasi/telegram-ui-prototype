@@ -33,12 +33,14 @@ type SceneProps = {
 
 /** Messages scroll over the wallpaper, under a glass header and footer. Also used by the channel feed. */
 export function ChatScene({ header, footer, children }: SceneProps) {
+  const { theme } = useApp();
   const insets = useSafeAreaInsets();
   const [footerHeight, setFooterHeight] = useState(insets.bottom + 60);
   // The lists are inverted, so their top padding is the space at the bottom of the screen.
   const space = { paddingTop: footerHeight + 4, paddingBottom: insets.top + HEADER_HEIGHT + 6 };
   return (
     <GlassScene
+      color={theme.wallpaper[1]}
       content={
         <>
           <ChatWallpaper />

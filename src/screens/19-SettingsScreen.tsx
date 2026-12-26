@@ -81,7 +81,7 @@ export function SettingsScreen({ onOpenProfile }: { onOpenProfile: () => void })
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.backdrop }}>
-      <GlassScene content={content}>
+      <GlassScene color={theme.backdrop} content={content}>
         <AppHeader
           fade={between([60, 110], [0, 1])} title="Settings" titleOpacity={between([112, 136], [0, 1])} background={theme.backdrop}
           left={<HeaderButton glass icon="qrcode" label="Show QR code" onPress={() => navigation.navigate('QrCode')} />}

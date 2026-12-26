@@ -36,7 +36,7 @@ export function ContactsScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.backdrop }}>
-      <GlassScene content={content}>
+      <GlassScene color={theme.backdrop} content={content}>
         <AppHeader
           fade title="Contacts" background={theme.backdrop}
           right={

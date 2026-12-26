@@ -121,7 +121,7 @@ export function MyProfileScreen({ active, onOpenSettings }: { active: boolean; o
   const statusMotion = { translateY: between([0, 134], [0, -134]) };
   return (
     <View style={{ flex: 1, backgroundColor: theme.backdrop }}>
-      <GlassScene content={content}>
+      <GlassScene color={theme.backdrop} content={content}>
         <AppHeader
           fade={between([BUTTONS.y - HEADER_HEIGHT - 30, BUTTONS.y - HEADER_HEIGHT], [0, 1])} background={theme.backdrop}
           left={<HeaderButton glass icon="qrcode" label="Show QR code" onPress={() => navigation.navigate('QrCode')} />}

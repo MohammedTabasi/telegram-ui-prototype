@@ -35,10 +35,18 @@ export function buildTheme(mode: Mode, accentId: AccentId) {
     backdrop: dark ? '#171619' : '#F2F2F5',
     /** Rounded settings blocks. */
     card: dark ? '#212023' : '#FFFFFF',
-    /** Floating glass controls: over the blur, and where there is no blur. */
-    glass: dark ? 'rgba(36,35,38,0.55)' : 'rgba(255,255,255,0.55)',
+    /**
+     * Floating glass controls. expo-blur adds a tint of its own (31% on Android), so
+     * together they cover about 55% of what is behind the glass. The last one is used
+     * where there is no blur.
+     */
+    glass: dark ? 'rgba(58,57,60,0.35)' : 'rgba(255,255,255,0.34)',
+    glassDeep: dark ? 'rgba(36,35,39,0.35)' : 'rgba(255,255,255,0.34)',
     glassSolid: dark ? 'rgba(36,35,38,0.95)' : 'rgba(255,255,255,0.95)',
-    glassBorder: dark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)',
+    /** Hairline around the glass. Light falls on it from above. */
+    glassEdge: dark
+      ? { borderColor: 'rgba(255,255,255,0.09)', borderTopColor: 'rgba(255,255,255,0.20)', borderBottomColor: 'rgba(255,255,255,0.05)' }
+      : { borderColor: 'rgba(0,0,0,0.07)', borderTopColor: 'rgba(255,255,255,0.90)', borderBottomColor: 'rgba(0,0,0,0.10)' },
     /** Search field and other filled inputs. */
     field: dark ? '#262528' : '#F4F3F6',
     /** Selected tab, folder and unread pin. */

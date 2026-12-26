@@ -97,16 +97,22 @@ export function MainScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: theme.background, overflow: 'hidden' }}>
       <GlassScene
+        color={theme.background}
         content={tabs.filter((t) => visited.includes(t)).map((t) => (
           <Animated.View
             key={t} style={[StyleSheet.absoluteFill, { transform: [{ translateX: strip.pages[t].translateX }] }]} pointerEvents={t === tab ? 'auto' : 'none'}
             importantForAccessibility={t === tab ? 'auto' : 'no-hide-descendants'} aria-hidden={t !== tab}
           >
             {pages[t]()}
-            <BottomFade color={t === 'Chats' ? theme.background : theme.backdrop} />
           </Animated.View>
         ))}
       >
+        {/* Not part of the content above: the glass of the menu must show the rows without the fade. */}
+        {tabs.filter((t) => visited.includes(t)).map((t) => (
+          <Animated.View key={t} pointerEvents="none" style={[StyleSheet.absoluteFill, { transform: [{ translateX: strip.pages[t].translateX }] }]}>
+            <BottomFade color={t === 'Chats' ? theme.background : theme.backdrop} />
+          </Animated.View>
+        ))}
         <FloatingTabBar active={tab} onChange={open} />
       </GlassScene>
     </View>

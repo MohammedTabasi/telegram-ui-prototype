@@ -119,7 +119,7 @@ export function ChatListScreen({ onOpenContacts }: { onOpenContacts: () => void 
   return (
     <View style={{ flex: 1, backgroundColor: theme.background }}>
       <StatusBar style={theme.dark ? 'light' : 'dark'} />
-      <GlassScene content={content}>
+      <GlassScene color={theme.background} content={content}>
         {/* Moving part of the header: search, folders, birthday tip. */}
         <Animated.View pointerEvents="box-none" style={[styles.header, { height: headerHeight, paddingTop: top + STORIES, transform: [{ translateY: between([0, limit], [0, -limit]) }] }]}>
           {/* Solid behind the title, then the rows fade in down to the lower edge of the folders. */}
@@ -222,7 +222,7 @@ export function ChatListScreen({ onOpenContacts }: { onOpenContacts: () => void 
           }]}
         >
           <Pressable onPress={notice} accessibilityRole="button" accessibilityLabel="Add a story" hitSlop={5} style={styles.camera}>
-            <Glass style={styles.cameraGlass} />
+            <Glass deep style={styles.cameraGlass} />
             <Icon name="camera-outline" size={21} color={theme.text} />
           </Pressable>
           <Fab icon="chat-plus" label="New message" onPress={() => navigation.navigate('NewMessage')} />
