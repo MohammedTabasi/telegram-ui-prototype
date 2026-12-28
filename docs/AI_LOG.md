@@ -39,15 +39,45 @@ In English: "This is a project for my cross-platform app development course. Let
 | An empty gap above the chats after creating a group | The list was at the top while its header was still folded | The header is set again when the screen gets focus (`04-ChatListScreen.tsx`) |
 | The chat list lost its scroll position when changing tabs | Hidden tabs were removed from the layout | Hidden tabs are now transparent instead (`MainScreen.tsx`) |
 
-## 4. My own prompt and changes
+## 4. One full prompt, its output, and how I used it
 
-<!-- To complete: paste a prompt you wrote, its output, and what you kept or changed. -->
+This is the exact text of the prompt behind section 7. I found the three bugs by using the app on my phone and recording it. I gave this prompt to Claude Code, which changed the code.
 
 **Prompt:**
 
-**Output:**
+```text
+Fix three bugs I found while testing on my phone (Expo Go, Android 12, 1080 px wide, three-button navigation). The causes are already investigated, so go straight to the files below. Don't read the rest of the project or the reference folder.
 
-**What I changed and why:**
+1. Profile grid shows 2 photos per row instead of 3
+File: src/screens/MyProfileScreen.tsx
+Cause: tile = (window.width - 4) / 3 fills the row exactly, so pixel rounding on the phone pushes the third photo to the next line.
+Fix: always 3 per row on any screen width, 2 px gaps, no visible strip at the right edge. Don't rely on flexWrap with an exact width.
+
+2. Chat header sometimes stops folding while the list scrolls
+File: src/screens/04-ChatListScreen.tsx
+Cause: the header reads lists[folder].scrollY. After a folder change, the old scrollY has no animated children left, so AnimatedWithChildren.__removeChild calls __detach and drops its native node. The memoized Animated.event of that list still writes to the old native tag. When I return to that folder, the list scrolls but the header stays still.
+Fix: keep every list's scrollY attached for as long as its FolderList is mounted, for example with an invisible zero-size Animated.View in FolderList that uses list.scrollY in a transform. Explain why in a short comment. This cannot be reproduced in a browser, so don't try.
+
+3. The strip behind the system buttons turns light
+Files: src/components/AppHeader.tsx (HeaderMenu), src/components/SystemBars.tsx
+What I see: in the dark theme the strip is transparent. It turns light as soon as the three-dot menu opens, and clears when it closes. After a theme change it turns light again and stays, until I leave the app and come back.
+Cause of the first part: the menu is a <Modal>, a second Android window, and React Native gives it a light strip because app.json says userInterfaceStyle "light".
+Likely cause of the second part: NavigationBar.setStyle switches contrast enforcement back on in Expo Go.
+Fix:
+- Draw the menu inside the app instead of in a <Modal>: a full-screen layer above everything, hosted near the root like NoticeProvider. Keep its look, position, animation, closing by a tap outside and by Android Back, and the theme animation that starts after it closes. It must not be blocked or clipped by the glass or the bottom menu, and must not appear in the picture taken for the theme animation.
+- In SystemBars, when isRunningInExpoGo() is true, don't call NavigationBar.setStyle. Call Appearance.setColorScheme with the current look instead. Outside Expo Go keep setStyle.
+I will test this part on my phone. Don't guess further than this.
+
+Limits: no new packages, no other design changes, no extra test scripts. After each fix run npm run typecheck and commit. At the end do one quick browser check of the menu and the profile grid, and add these three bugs to docs/AI_LOG.md. Don't push to GitHub. Finish with a short summary in Arabic, and say plainly what you could not verify.
+```
+
+**Output:** three commits, one for each bug. For example, this is the main line of the second fix, added to `FolderList` in `04-ChatListScreen.tsx`:
+
+```tsx
+<Animated.View pointerEvents="none" collapsable={false} style={[styles.keeper, { transform: [{ translateY: list.scrollY }] }]} />
+```
+
+**How I used it:** I kept the changes and tested them again on my phone. The grid shows three photos in a row, and the header folds after every folder change. The strip behind the system buttons can still turn light after a theme change. That comes from Expo Go, so I left it.
 
 ## 5. Matching the look and motion of the real app
 
@@ -106,4 +136,4 @@ The steps were checked in a desktop browser at phone size, and the Android bundl
 
 While moving the menu, the AI found in the source code of the gesture library that a swipe over a transparent layer reaches the page behind it. The menu is therefore outside `GestureHandlerRootView`.
 
-The grid (five screen widths) and the menu (look, position, closing by a tap outside) were checked in a desktop browser. The header fix, the strip, Android Back and the theme animation after the menu cannot be checked there and still had to be tested on the phone.
+The grid (five screen widths) and the menu (look, position, closing by a tap outside) were checked in a desktop browser. The rest was tested on my phone afterwards. The result is in section 4.
